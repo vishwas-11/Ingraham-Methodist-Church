@@ -405,13 +405,14 @@
 
   @media (max-width: 1023px) {
     .columns {
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       margin: 0 24px;
     }
 
     .column {
-      width: 50%;
-      padding: 28px 20px;
+      width: 100%;
+      padding: 24px 20px;
     }
 
     .column:nth-child(odd) {
@@ -426,29 +427,33 @@
 
     .footer-top,
     .footer-bottom {
-      padding: 24px;
+      padding: 20px 24px;
     }
 
     .wordmark-wrap {
-      padding: 0 24px 12px;
+      padding: 8px 24px 0;
     }
   }
 
   @media (max-width: 639px) {
     .footer-top {
       height: auto;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 18px;
-      padding: 24px 16px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 16px;
     }
 
     .columns {
-      display: block;
+      display: flex;
+      flex-direction: column;
       margin: 0;
     }
 
-    .column {
+    .column,
+    .column:nth-child(odd),
+    .column:first-child {
       width: 100%;
       padding: 20px 16px;
       border-left: 0;
@@ -457,18 +462,36 @@
 
     .column:first-child {
       border-top: 0;
-      padding-left: 16px;
+    }
+
+    .column:first-child .link-group ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+    }
+
+    .column:first-child .link-group li + li {
+      margin-top: 0;
     }
 
     .footer-bottom {
-      padding: 20px 16px;
+      padding: 18px 16px;
       flex-direction: column;
       align-items: flex-start;
-      gap: 10px;
+      gap: 6px;
     }
 
     .wordmark-wrap {
-      padding: 0 16px 10px;
+      padding: 6px 16px 0;
+    }
+
+    .wordmark {
+      aspect-ratio: 1209 / 200;
+      min-height: 60px;
+    }
+
+    .wordmark-emblem {
+      height: 70%;
     }
   }
 
