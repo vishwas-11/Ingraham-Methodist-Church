@@ -10,11 +10,19 @@ interface FooterLinkItem {
   note?: string;
 }
 
+interface FooterInfoBlock {
+  eyebrow: string;
+  value?: string;
+  link?: FooterLinkItem;
+  details?: string[];
+}
+
 interface FooterGroup {
   title: string;
   icon: 'compass' | 'calendar' | 'pin' | 'users';
   links?: FooterLinkItem[];
-  staticLines?: { text: string; note?: string }[];
+  blocks?: FooterInfoBlock[];
+  actionLink?: FooterLinkItem;
 }
 
 const GOOGLE_MAPS_URL =
@@ -37,54 +45,51 @@ const FOOTER_GROUPS: FooterGroup[] = [
   {
     title: 'Gatherings',
     icon: 'calendar',
-    links: [
+    blocks: [
       {
-        text: 'Sunday Divine Worship',
-        href: '/events/sunday-divine-worship',
-        note: 'Sundays, 10:00 AM IST',
+        eyebrow: 'Sundays • 10:00 AM IST',
+        link: { text: 'Sunday Divine Worship', href: '/events/sunday-divine-worship' },
       },
       {
-        text: 'AAGHAZ — MYF Evening',
-        href: '/events/aaghaz-saturday-myf-worship',
-        note: 'Saturdays, 7:00 PM IST',
-      },
-      {
-        text: 'Watch Live & Archive',
-        href: '/sermons',
+        eyebrow: 'Saturdays • 7:00 PM IST',
+        link: { text: 'AAGHAZ — MYF Evening', href: '/events/aaghaz-saturday-myf-worship' },
       },
     ],
+    actionLink: { text: 'Watch Live & Archive →', href: '/sermons' },
   },
   {
     title: 'Visit Us',
     icon: 'pin',
-    staticLines: [
-      { text: 'Ingraham Methodist Church' },
+    blocks: [
       {
-        text: 'MFF2+JVG, Hapur Rd, Sector 11, Raj Kunj, Raj Nagar, Ghaziabad, UP 201002',
+        eyebrow: 'Sanctuary',
+        value: 'Ingraham Methodist Church',
+        details: ['MFF2+JVG, Hapur Rd, Sector 11, Raj Kunj, Raj Nagar, Ghaziabad, UP 201002'],
       },
     ],
-    links: [
-      {
-        text: 'Open in Google Maps ↗',
-        href: GOOGLE_MAPS_URL,
-        external: true,
-      },
-    ],
+    actionLink: {
+      text: 'Open in Google Maps ↗',
+      href: GOOGLE_MAPS_URL,
+      external: true,
+    },
   },
   {
     title: 'Leadership & Office',
     icon: 'users',
-    staticLines: [
-      { text: 'Rev. Masih Lal', note: 'Pastor Incharge' },
-      { text: 'Mon – Fri: 9:00 AM – 4:00 PM', note: 'Church Office Hours' },
-      { text: 'Saturday: 9:00 AM – 12:00 PM' },
-    ],
-    links: [
+    blocks: [
       {
-        text: 'Contact & Prayer Request',
-        href: '/contact',
+        eyebrow: 'Pastor Incharge',
+        value: 'Rev. Masih Lal',
+      },
+      {
+        eyebrow: 'Church Office Hours',
+        details: ['Mon – Fri: 9:00 AM – 4:00 PM', 'Saturday: 9:00 AM – 12:00 PM'],
       },
     ],
+    actionLink: {
+      text: 'Contact & Prayer Request →',
+      href: '/contact',
+    },
   },
 ];
 
@@ -260,20 +265,41 @@ export default function FooterSection() {
                   <HeadingLineIcon icon={group.icon} />
                   <span>{group.title}</span>
                 </h3>
-                <ul>
-                  {group.staticLines?.map((line) => (
-                    <li key={line.text}>
-                      <span>{line.text}</span>
-                      {line.note && <span className="meta-note">{line.note}</span>}
-                    </li>
-                  ))}
-                  {group.links?.map((link) => (
-                    <li key={link.text}>
-                      <AnimatedFooterLink link={link} />
-                      {link.note && <span className="meta-note">{link.note}</span>}
-                    </li>
-                  ))}
-                </ul>
+                {group.links && (
+                  <ul>
+                    {group.links.map((link) => (
+                      <li key={link.text}>
+                        <AnimatedFooterLink link={link} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {group.blocks && (
+                  <div className="info-stack">
+                    {group.blocks.map((block) => (
+                      <div className="info-block" key={block.eyebrow}>
+                        <span className="info-eyebrow">{block.eyebrow}</span>
+                        {block.value && <span className="info-value">{block.value}</span>}
+                        {block.link && (
+                          <span className="info-value">
+                            <AnimatedFooterLink link={block.link} />
+                          </span>
+                        )}
+                        {block.details?.map((detail) => (
+                          <span className="info-detail" key={detail}>
+                            {detail}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                    {group.actionLink && (
+                      <div className="info-action">
+                        <AnimatedFooterLink link={group.actionLink} />
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
             </div>
           ))}
