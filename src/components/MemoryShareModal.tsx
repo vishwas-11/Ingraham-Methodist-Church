@@ -39,7 +39,7 @@ export default function MemoryShareModal({ isOpen, onClose }: MemoryShareModalPr
       <div 
         className="relative w-full max-w-lg bg-[#F4E7D3] border-2 border-[#8B6A4F]/40 rounded-2xl shadow-2xl p-6 md:p-8 text-[#1F1F1F]"
         style={{
-          backgroundImage: "url('/paper_background.png')",
+          backgroundImage: "url('/paper_background.webp')",
           backgroundRepeat: "repeat",
         }}
       >

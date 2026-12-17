@@ -22,7 +22,7 @@ export default function AboutPage() {
     <div
       className="relative w-full min-h-screen text-[#1F1F1F] -mt-[72px]"
       style={{
-        backgroundImage: "url('/paper_background.png')",
+        backgroundImage: "url('/paper_background.webp')",
         backgroundRepeat: "repeat-y",
         backgroundSize: "100% auto",
         backgroundPosition: "top center",
@@ -47,7 +47,7 @@ export default function AboutPage() {
           {/* Subtle Archival Pencil Hero Sketch Background Overlay */}
           <div
             className="bg-cover bg-center w-full h-full opacity-35 mix-blend-luminosity transform scale-105"
-            style={{ backgroundImage: "url('/images/about/hero_archival_sketch.png')" }}
+            style={{ backgroundImage: "url('/images/about/hero_archival_sketch.webp')" }}
           ></div>
           <div className="absolute inset-0 bg-[rgba(25,8,8,0.45)]"></div>
         </div>
@@ -73,8 +73,10 @@ export default function AboutPage() {
           {/* Pencil Illustration Frame in Hero */}
           <div className="max-w-xl mx-auto rounded-2xl overflow-hidden border border-[#8B6A4F]/30 shadow-2xl bg-[#F4E7D3]/10 backdrop-blur-sm p-3">
             <img
-              src="/images/about/hero_archival_sketch.png"
+              src="/images/about/hero_archival_sketch.webp"
               alt="Archival Pencil Sketch of Ingraham Chapel"
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-64 md:h-72 object-cover rounded-xl filter contrast-105"
             />
             <p className="font-serif italic text-xs text-[#F4E7D3]/80 mt-2">
@@ -95,7 +97,9 @@ export default function AboutPage() {
               <img
                 className="rounded-xl object-cover w-full h-auto"
                 alt="Early Chapel Sketch"
-                src="/images/about/early_chapel_sketch.png"
+                loading="lazy"
+                decoding="async"
+                src="/images/about/early_chapel_sketch.webp"
               />
               <div className="mt-3 text-center">
                 <span className="font-serif italic text-xs text-[#5D4129]">
@@ -226,6 +230,8 @@ export default function AboutPage() {
                           <img
                             src={event.illustration}
                             alt={event.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-44 object-cover rounded-lg grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
                           />
                         </div>
@@ -302,6 +308,8 @@ export default function AboutPage() {
                   <img
                     src={symbol.illustration}
                     alt={symbol.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover grayscale-[15%] hover:grayscale-0 transition-all duration-300"
                   />
                 </div>
@@ -587,8 +595,10 @@ export default function AboutPage() {
             <div className="md:col-span-5">
               <div className="rounded-2xl overflow-hidden border-2 border-[#CDAA63]/40 shadow-2xl p-2 bg-[#F4E7D3]/10 backdrop-blur-sm">
                 <img
-                  src="/images/about/story_continues_sketch.png"
+                  src="/images/about/story_continues_sketch.webp"
                   alt="The Story Continues Sketch"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-64 md:h-72 object-cover rounded-xl"
                 />
               </div>

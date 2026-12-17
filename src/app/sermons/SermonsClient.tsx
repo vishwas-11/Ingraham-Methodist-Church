@@ -161,7 +161,7 @@ export default function SermonsClient({
     <div
       className="relative w-full min-h-screen"
       style={{
-        backgroundImage: "url('/paper_background.png')",
+        backgroundImage: "url('/paper_background.webp')",
         backgroundRepeat: "repeat-y",
         backgroundSize: "100% auto",
         backgroundPosition: "top center",

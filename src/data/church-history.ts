@@ -25,7 +25,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Mr. Hank Lacy (Principal)", "Mr. D. M. Daniel (Vice Principal)"],
-    illustration: "/images/about/early_chapel_sketch.png",
+    illustration: "/images/about/early_chapel_sketch.webp",
     quote: "The Building which is now the administrative block, housed a small chapel on the right wing corner...",
     verified: false
   },
@@ -38,7 +38,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Mr. Hank Lacy", "American Sunday School Children"],
-    illustration: "/images/about/children_fundraising_sketch.png",
+    illustration: "/images/about/children_fundraising_sketch.webp",
     quote: "A campaign named 'By the children for the children' was launched in America. Soon enough funds were available...",
     verified: false
   },
@@ -51,7 +51,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Bishop Picket", "Architect Mr. King", "Campus Staff & Hostel Boys", "Patterson (as a 12-year-old child)"],
-    illustration: "/images/about/groundbreaking_ponies_sketch.png",
+    illustration: "/images/about/groundbreaking_ponies_sketch.webp",
     quote: "Young children like me were given the task of leading the ponies carrying the earth on their back...",
     verified: false
   },
@@ -64,7 +64,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Bishop Picket", "Architect Mr. King", "Volunteer Contributors"],
-    illustration: "/images/about/time_capsule_cornerstone_sketch.png",
+    illustration: "/images/about/time_capsule_cornerstone_sketch.webp",
     quote: "The box contained an open Bible, That day’s News Paper and the list mentioned above. It was a very proud moment for all of us.",
     verified: false,
     isInteractiveTimeCapsule: true
@@ -78,7 +78,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Bishop", "Architect Mr. King", "Mr. Douglas Picket (Principal)"],
-    illustration: "/images/about/chapel_dedication_sketch.png",
+    illustration: "/images/about/chapel_dedication_sketch.webp",
     quote: "At the end of the service, Keys of the Chapel and the basement were handed over by Mr. King to Mr. Picket.",
     verified: false
   },
@@ -91,7 +91,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Patterson's Father (Music Director, Princeton MA)", "Ingraham Choir & Orchestra"],
-    illustration: "/images/about/organ_choir_sketch.png",
+    illustration: "/images/about/organ_choir_sketch.webp",
     quote: "The purpose of the Music Classes was to prepare the children so that when they go back to their cities and villages they can contribute to their respective churches...",
     verified: false
   },
@@ -104,7 +104,7 @@ export const churchHistoryEvents: HistoricalEvent[] = [
     sourceType: "oral-history",
     source: "Memories of V. Patterson",
     people: ["Congregation of Ingraham Methodist Church"],
-    illustration: "/images/about/hero_archival_sketch.png",
+    illustration: "/images/about/hero_archival_sketch.webp",
     quote: "the status of the chapel was changed to a full fledged Church",
     verified: true
   }

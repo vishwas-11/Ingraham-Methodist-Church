@@ -4,125 +4,168 @@ import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-// Register ScrollTrigger, making sure this runs only on the client
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const FRAME_COUNT = 230;
+const getFrameSrc = (index: number) =>
+  `/new-hero/ezgif-frame-${index.toString().padStart(3, '0')}.webp`;
+
 export default function VideoScrollBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isMobile, setIsMobile] = useState<boolean>(true); // Default to true or a safe state to prevent flash
+  const [isMobile, setIsMobile] = useState<boolean>(true);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+    const checkViewport = () => setIsMobile(window.innerWidth < 768);
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const checkMotion = () => setPrefersReducedMotion(motionQuery.matches);
+
+    checkViewport();
+    checkMotion();
+
+    window.addEventListener('resize', checkViewport);
+    motionQuery.addEventListener('change', checkMotion);
+    return () => {
+      window.removeEventListener('resize', checkViewport);
+      motionQuery.removeEventListener('change', checkMotion);
     };
-    checkMobile(); // Check on mount
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   useEffect(() => {
-    if (isMobile) return; // Skip heavy canvas animation on mobile
+    if (isMobile || prefersReducedMotion) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    const frameCount = 230;
-    // Helper to pad the index to 3 digits (e.g. 1 -> "001")
-    const currentFrame = (index: number) =>
-      `/new-hero/ezgif-frame-${index.toString().padStart(3, '0')}.jpg`;
-
-    const images: HTMLImageElement[] = [];
+    let cancelled = false;
+    const images: HTMLImageElement[] = new Array(FRAME_COUNT);
     const scrollObj = { frame: 0 };
 
-    // Preload all frames
-    for (let i = 1; i <= frameCount; i++) {
-      const img = new Image();
-      img.src = currentFrame(i);
-      images.push(img);
-    }
-
-    // Function to draw the active frame onto the canvas
     const render = () => {
-      // Round to nearest integer to get correct array index
-      const frameIndex = Math.round(scrollObj.frame);
-      const img = images[frameIndex];
+      const targetIndex = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(scrollObj.frame)));
+      // Fall back to nearest already-loaded frame if target frame is still downloading
+      let img = images[targetIndex];
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          const prev = images[targetIndex - offset];
+          if (prev?.complete && prev.naturalWidth > 0) {
+            img = prev;
+            break;
+          }
+          const next = images[targetIndex + offset];
+          if (next?.complete && next.naturalWidth > 0) {
+            img = next;
+            break;
+          }
+        }
+      }
 
-      if (!img || !img.complete) return;
+      if (!img || !img.complete || img.naturalWidth === 0) return;
 
       const cw = canvas.width;
       const ch = canvas.height;
-      const iw = img.width;
-      const ih = img.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
 
-      // Simulate object-fit: cover
       const scale = Math.max(cw / iw, ch / ih);
-      const x = (cw / 2) - (iw / 2) * scale;
-      const y = (ch / 2) - (ih / 2) * scale;
+      const x = cw / 2 - (iw / 2) * scale;
+      const y = ch / 2 - (ih / 2) * scale;
 
       context.clearRect(0, 0, cw, ch);
       context.drawImage(img, x, y, iw * scale, ih * scale);
     };
 
-    // Render the very first frame once it loads or if already cached
-    if (images[0].complete) {
-      render();
-    } else {
-      images[0].onload = render;
-    }
+    const loadFrame = (indexOneBased: number): Promise<void> =>
+      new Promise((resolve) => {
+        if (cancelled) return resolve();
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (indexOneBased === 1) render();
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = getFrameSrc(indexOneBased);
+        images[indexOneBased - 1] = img;
+      });
 
-    // Handle canvas resizing
+    // Progressive preload: frame 1 immediately, then keyframe stride (every 6th), then remaining in small batches
+    const preloadProgressively = async () => {
+      await loadFrame(1);
+      if (cancelled) return;
+
+      const keyframes: number[] = [];
+      const rest: number[] = [];
+      for (let i = 2; i <= FRAME_COUNT; i++) {
+        if (i % 6 === 0) keyframes.push(i);
+        else rest.push(i);
+      }
+
+      const loadInBatches = async (indices: number[], batchSize: number) => {
+        for (let i = 0; i < indices.length; i += batchSize) {
+          if (cancelled) return;
+          await Promise.all(indices.slice(i, i + batchSize).map(loadFrame));
+        }
+      };
+
+      await loadInBatches(keyframes, 6);
+      await loadInBatches(rest, 8);
+    };
+
+    preloadProgressively();
+
     const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
       render();
     };
 
-    // Set initial size
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Setup GSAP ScrollTrigger to scrub through the frames based on absolute scroll position
     const tl = gsap.to(scrollObj, {
-      frame: frameCount - 1,
+      frame: FRAME_COUNT - 1,
       snap: "frame",
       ease: "none",
       scrollTrigger: {
         start: 0,
-        end: "max", // Scans the entire scroll height of the page
-        scrub: 0.5, // 0.5 second smoothing for the scrub
+        end: "max",
+        scrub: 0.5,
       },
-      onUpdate: render
+      onUpdate: render,
     });
 
     return () => {
+      cancelled = true;
       window.removeEventListener('resize', handleResize);
-      if (tl.scrollTrigger) {
-        tl.scrollTrigger.kill();
-      }
+      if (tl.scrollTrigger) tl.scrollTrigger.kill();
       tl.kill();
     };
-  }, [isMobile]);
+  }, [isMobile, prefersReducedMotion]);
+
+  if (isMobile || prefersReducedMotion) {
+    return (
+      <div className="fixed top-0 left-0 w-screen h-[100dvh] -z-10 pointer-events-none bg-black">
+        <img
+          src="/ingraham_logo_5.webp"
+          alt="Ingraham Logo Background"
+          decoding="async"
+          fetchPriority="high"
+          className="w-full h-full object-cover object-[70%_center] brightness-[0.65]"
+        />
+      </div>
+    );
+  }
 
   return (
-    <>
-      {isMobile ? (
-        <div className="fixed top-0 left-0 w-screen h-[100dvh] -z-10 pointer-events-none bg-black">
-          <img
-            src="/ingraham_logo_5.png"
-            alt="Ingraham Logo Background"
-            className="w-full h-full object-cover object-[70%_center] brightness-[0.65]"
-          />
-        </div>
-      ) : (
-        <canvas
-          ref={canvasRef}
-          className="fixed top-0 left-0 w-screen h-[100dvh] -z-10 pointer-events-none"
-        />
-      )}
-    </>
+    <canvas
+      ref={canvasRef}
+      className="fixed top-0 left-0 w-screen h-[100dvh] -z-10 pointer-events-none"
+    />
   );
 }

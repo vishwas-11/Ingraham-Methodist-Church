@@ -19,7 +19,7 @@ export default function TimeCapsuleModal({ isOpen, onClose }: TimeCapsuleModalPr
       <div 
         className="relative w-full max-w-2xl bg-[#F4E7D3] border-2 border-[#8B6A4F]/40 rounded-2xl shadow-2xl p-6 md:p-8 text-[#1F1F1F] overflow-hidden"
         style={{
-          backgroundImage: "url('/paper_background.png')",
+          backgroundImage: "url('/paper_background.webp')",
           backgroundRepeat: "repeat",
         }}
       >
@@ -49,7 +49,7 @@ export default function TimeCapsuleModal({ isOpen, onClose }: TimeCapsuleModalPr
         <div className="bg-[#4A0F1A]/[0.05] border border-[#8B6A4F]/20 rounded-xl p-6 text-center relative mb-6">
           <div className="relative mx-auto w-48 h-48 md:w-56 md:h-56 mb-4 flex items-center justify-center">
             <img
-              src="/images/about/time_capsule_cornerstone_sketch.png"
+              src="/images/about/time_capsule_cornerstone_sketch.webp"
               alt="Cornerstone and Time Capsule Box"
               className={`w-full h-full object-contain transition-all duration-700 ${
                 isRevealed ? "scale-105 filter drop-shadow-md" : "hover:scale-102"
