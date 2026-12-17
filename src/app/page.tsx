@@ -46,9 +46,6 @@ export default async function Home() {
           className="relative z-10 max-w-[540px] w-full mx-auto md:mx-0 md:ml-[110px] flex flex-col items-start text-left animate-fade-in-up mt-16 md:mt-20 px-4 md:px-0"
           suppressHydrationWarning
         >
-          
-          <LiveBadge />
-
           <div className="flex items-center gap-3 md:gap-4 mb-5 max-w-full opacity-95">
             <span className="w-[30px] md:w-[60px] shrink-0 h-px bg-gradient-to-l from-[#CDAA63] via-[#CDAA63]/50 to-transparent"></span>
             <span 
@@ -98,6 +95,29 @@ export default async function Home() {
             <Link href="/sermons" className="bg-transparent border border-[rgba(205,170,99,0.35)] text-[#D9C7B3] px-8 py-3.5 rounded-full font-label-md text-[14px] hover:bg-[rgba(205,170,99,0.05)] transition-all duration-300 inline-flex items-center justify-center min-w-[160px]">
               <span className="material-symbols-outlined mr-2 text-[18px]">play_circle</span> Watch Sermons
             </Link>
+          </div>
+
+          {/* Brief Service Timings & Location Strip + External LiveBadge on Right */}
+          <div className="mt-5 flex flex-wrap md:flex-nowrap items-center gap-3 md:w-max">
+            <div className="inline-flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-1.5 px-4 py-2 rounded-2xl sm:rounded-full bg-[#190808]/70 backdrop-blur-md border border-[#CDAA63]/35 shadow-[0_6px_24px_rgba(0,0,0,0.45)] text-[12px] md:text-[13px] text-[#F4E7D3] font-medium">
+              <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="material-symbols-outlined text-[16px] text-[#E5BF74]">schedule</span>
+                <span>Sundays 10:00 AM IST</span>
+              </div>
+              <span className="hidden sm:inline text-[#CDAA63]/50" aria-hidden="true">&bull;</span>
+              <a
+                href="https://www.google.com/maps/place/Ingraham+Methodist+Church/@28.6740581,77.4496228,17z/data=!3m1!4b1!4m6!3m5!1s0x390cf1941ca224ed:0x80c0b9fb5f294587!8m2!3d28.6740581!4d77.4521977!16s%2Fg%2F1vr3bk5j?entry=ttu&g_ep=EgoyMDI2MDYyOS4wIKXMDSoASAFQAw%3D%3D"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#F4E7D3] hover:text-[#FFF8E6] transition-colors group whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#E5BF74] group-hover:scale-105 transition-transform">location_on</span>
+                <span className="underline decoration-[#CDAA63]/55 underline-offset-4 group-hover:decoration-[#FFF8E6]">
+                  Hapur Rd, Raj Nagar, Ghaziabad
+                </span>
+              </a>
+            </div>
+            <LiveBadge />
           </div>
         </div>
       </section>
