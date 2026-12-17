@@ -24,7 +24,11 @@ type PastSermon = {
   video_url: string;
 };
 
-import { isLiveMonitoringWindow, getActiveSpecialEvent } from '@/utils/live-schedule';
+import {
+  isLiveMonitoringWindow,
+  isLiveStatusEffectivelyLive,
+  getActiveSpecialEvent,
+} from '@/utils/live-schedule';
 
 /** Polling interval: 5 minutes */
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
@@ -97,7 +101,7 @@ export default function SermonsClient({
     };
   }, [supabase]);
 
-  // Smart polling engine: activates during active live monitoring windows (Sunday 9 AM–1 PM IST & special events)
+  // Smart polling engine: activates during active live monitoring windows (Sunday 9:45 AM–1:45 PM IST & special events)
   useEffect(() => {
     if (!isLiveMonitoringWindow()) return;
 
@@ -150,7 +154,7 @@ export default function SermonsClient({
   };
 
   const isCurrentlyLive = () => {
-    return Boolean(liveStatus?.is_live && liveStatus?.embed_url);
+    return Boolean(isLiveStatusEffectivelyLive(liveStatus) && liveStatus?.embed_url);
   };
 
   return (

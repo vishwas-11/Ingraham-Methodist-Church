@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getEventBySlug, eventsData } from '@/data/events';
 import EventLivePlayer from '@/components/EventLivePlayer';
+import EventLivePill from '@/components/EventLivePill';
 import EventGalleryViewer from '@/components/EventGalleryViewer';
 
 export async function generateStaticParams() {
@@ -71,15 +72,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             </h1>
             <div className="flex items-center gap-3 font-mono text-xs text-[#CDAA63] tracking-wider uppercase font-semibold">
               <span>{event.date}</span>
-              {event.status === 'live' && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-mono font-bold tracking-wider uppercase border border-red-400 shadow-[0_0_12px_rgba(239,68,68,0.85)] animate-pulse">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-85"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                  </span>
-                  LIVE NOW
-                </span>
-              )}
+              <EventLivePill eventSlug={slug} />
               {event.status === 'past' && (
                 <span className="px-2.5 py-0.5 rounded-full bg-[#1A0307]/80 text-[#F4E7D3] border border-[#CDAA63]/40 text-[10px]">
                   Past Event

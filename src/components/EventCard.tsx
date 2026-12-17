@@ -1,5 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { ChurchEvent, getResolvedEventStatus } from '@/data/events';
+import { useLiveStatus } from '@/hooks/useLiveStatus';
+import { isEventStreamableNow } from '@/utils/live-schedule';
 
 interface EventCardProps {
   event: ChurchEvent;
@@ -8,7 +12,9 @@ interface EventCardProps {
 
 export default function EventCard({ event, buttonText = 'Discover More' }: EventCardProps) {
   const isYoutube = Boolean(event.youtubeUrl || event.image.includes('youtube.com'));
-  const status = getResolvedEventStatus(event);
+  const { isEffectivelyLive } = useLiveStatus();
+  const baseStatus = getResolvedEventStatus(event);
+  const status = isEffectivelyLive && isEventStreamableNow(event.slug) ? 'live' : baseStatus;
 
   return (
     <div className="bg-gradient-to-b from-[#3B0B14] via-[#2A050B] to-[#1A0307] rounded-[28px] border-2 border-[#CDAA63]/70 hover:border-[#CDAA63] shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_14px_40px_rgba(74,15,26,0.45)] transition-all duration-300 flex flex-col group relative p-4 overflow-hidden">

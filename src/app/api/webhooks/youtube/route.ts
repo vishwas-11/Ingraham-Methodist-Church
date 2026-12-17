@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import * as cheerio from 'cheerio'; // We'll use cheerio to parse XML easily
+import { isLiveMonitoringWindow } from '@/utils/live-schedule';
 
 // Initialize Supabase admin client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -66,8 +67,8 @@ export async function POST(request: Request) {
       const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
       const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
-      // 1. Update Live Status if it's currently live
-      if (isLive) {
+      // 1. Update Live Status only if inside an active Sunday or Special Event monitoring window
+      if (isLive && isLiveMonitoringWindow()) {
         await supabaseAdmin
           .from('live_status')
           .update({
@@ -82,12 +83,14 @@ export async function POST(request: Request) {
           .eq('id', 1);
         console.log(`Live stream detected! Updated live_status.`);
       } else {
-        // If we get a ping and it's not live, it means a stream ended or a VOD was uploaded
-        // Ensure live_status is set to false if this video was previously marked as live
+        // Stream ended, VOD uploaded, or outside scheduled monitoring window
         const { data: currentLive } = await supabaseAdmin.from('live_status').select('video_id, is_live').eq('id', 1).single();
-        if (currentLive?.is_live && currentLive.video_id === videoId) {
-          await supabaseAdmin.from('live_status').update({ is_live: false }).eq('id', 1);
-          console.log(`Stream ended. Updated live_status to false.`);
+        if (currentLive?.is_live && (currentLive.video_id === videoId || !isLiveMonitoringWindow())) {
+          await supabaseAdmin
+            .from('live_status')
+            .update({ is_live: false, last_checked: new Date().toISOString() })
+            .eq('id', 1);
+          console.log(`Stream ended or outside window. Updated live_status to false.`);
         }
       }
 

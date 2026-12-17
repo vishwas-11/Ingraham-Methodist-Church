@@ -70,12 +70,10 @@ export interface ChurchEvent {
    - Displays gold **`Upcoming`** badge with breathing pulse.
    - Action button reads: **`Discover More →`** / **`View Details`**.
 2. **In Progress (`live`)**:
-   - `currentDate === eventDate` AND `currentTime >= eventStartTime` AND `currentTime < eventEndTime`.
-   - For recurring Sunday worship: Sundays 9:00 AM – 1:00 PM IST.
-   - For Saturday MYF Aaghaz: Saturdays 7:00 PM – 9:30 PM IST.
+   - `LIVE NOW` and `WE'RE LIVE` badges are **only** displayed when YouTube confirms an active livestream (`isLiveStatusEffectivelyLive`) inside the Sunday monitoring window (**Sundays 9:45 AM – 1:45 PM IST**, for the 10:00 AM service) or a registered `SPECIAL_LIVE_EVENTS` window.
+   - Non-streamed events (such as Saturday MYF Aaghaz) do not show `LIVE NOW`.
    - Displays crimson **`🔴 LIVE NOW`** badge with animated radar ping.
    - Action button automatically switches to: **`Watch Live 📡`**.
-   - **Priority sorting**: `getUpcomingEvents()` automatically promotes active `live` events to the very front of the carousel and grid.
 3. **Concluded (`past`)**:
    - `currentDate > eventDate` OR (`currentDate === eventDate` and `currentTime >= eventEndTime`).
    - Card automatically receives the burgundy **`Past Event`** badge.

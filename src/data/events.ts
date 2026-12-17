@@ -1,3 +1,5 @@
+import { getISTDateParts } from '@/utils/live-schedule';
+
 export type EventStatus = 'upcoming' | 'live' | 'past';
 
 export interface ChurchEvent {
@@ -60,9 +62,9 @@ export const eventsData: ChurchEvent[] = [
     slug: 'sunday-divine-worship',
     title: 'Sunday Divine Worship Service',
     date: 'Every Sunday',
-    time: '9:00 AM',
+    time: '10:00 AM',
     location: 'Main Sanctuary, Ingraham Methodist Church, Ghaziabad',
-    shortDescription: 'A time-honored rhythm of worship, prayer, and word. Join us each Sunday at 9:00 AM as we gather in faith and warm fellowship.',
+    shortDescription: 'A time-honored rhythm of worship, prayer, and word. Join us each Sunday at 10:00 AM as we gather in faith and warm fellowship.',
     longDescription: 'Our Sunday Service is the heart of our community life. It is a time when we gather together to lift our voices in worship, hear the reading and preaching of the Word, and find peace in our sanctuary. Whether you are a lifelong Methodist or exploring faith for the first time, you are welcome here.',
     image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB1_pjniqL-arApjXUBGHweyH7WHsNExebhQoD7MOS_Nldvop6GkwrgAc_Pu7mubOzoJbCD4cO4WEiTy7GEDCj2MI0QnszfKIFob88S_zDE2qz6h7xj0PfNOoSQET75KGICTCSEBkOMuPI-GsNpnGeRS6WONqR1qD94kvvACbfLwD8hdAzeYJBeT_xa0EVO1JkBjbrtRgzu6s42ACZ25YvrJzTEqHZWVIS8jsnRFSetwM3u-pXssgt3',
     status: 'upcoming',
@@ -181,48 +183,25 @@ function parseTimeToMinutes(timeStr: string): number {
 }
 
 export function getResolvedEventStatus(event: ChurchEvent): EventStatus {
-  const now = new Date();
-  const istTimeStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
-  const istDate = new Date(istTimeStr);
-  const currentMinutes = istDate.getHours() * 60 + istDate.getMinutes();
-  const dayOfWeek = istDate.getDay();
+  const { dateStr: today, totalMinutes: currentMinutes } = getISTDateParts();
 
+  // Recurring events stay 'upcoming'; live state is driven solely by confirmed YouTube streams
   if (event.isRecurring) {
-    if (event.slug === 'sunday-divine-worship') {
-      if (dayOfWeek === 0 && currentMinutes >= 9 * 60 && currentMinutes <= 13 * 60) {
-        return 'live';
-      }
-    } else if (event.slug === 'aaghaz-saturday-myf-worship') {
-      if (dayOfWeek === 6 && currentMinutes >= 19 * 60 && currentMinutes <= 21 * 60 + 30) {
-        return 'live';
-      }
-    }
     return 'upcoming';
   }
 
   if (event.eventDate) {
-    const yyyy = istDate.getFullYear();
-    const mm = String(istDate.getMonth() + 1).padStart(2, '0');
-    const dd = String(istDate.getDate()).padStart(2, '0');
-    const today = `${yyyy}-${mm}-${dd}`;
-
     if (today > event.eventDate) {
       return 'past';
     } else if (today === event.eventDate) {
       const endTotalMin = event.eventEndTime
         ? parseTimeToMinutes(event.eventEndTime)
         : 23 * 60 + 59;
-      const startTotalMin = event.eventStartTime
-        ? parseTimeToMinutes(event.eventStartTime)
-        : 0;
 
       if (currentMinutes >= endTotalMin) {
         return 'past';
-      } else if (currentMinutes >= startTotalMin) {
-        return 'live';
-      } else {
-        return 'upcoming';
       }
+      return 'upcoming';
     } else {
       return 'upcoming';
     }

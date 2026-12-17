@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { syncPastSermonsFromYouTube, autoRenewYouTubeSubscription } from '@/utils/youtube-sync';
+import {
+  syncPastSermonsFromYouTube,
+  autoRenewYouTubeSubscription,
+  checkLiveStatusFromYouTube,
+} from '@/utils/youtube-sync';
+import { isLiveMonitoringWindow } from '@/utils/live-schedule';
 
 export async function GET(request: Request) {
   try {
@@ -15,10 +20,17 @@ export async function GET(request: Request) {
     // 1. Sync latest past sermons with actual start dates
     const result = await syncPastSermonsFromYouTube();
 
-    // 2. Auto-renew YouTube PubSubHubbub subscription so webhooks never expire
+    // 2. Ensure live_status is verified/reset after service concludes
+    await checkLiveStatusFromYouTube();
+
+    // 3. Auto-renew YouTube PubSubHubbub subscription so webhooks never expire
     await autoRenewYouTubeSubscription();
 
-    return NextResponse.json({ success: true, count: result.count });
+    return NextResponse.json({
+      success: true,
+      count: result.count,
+      inWindow: isLiveMonitoringWindow(),
+    });
   } catch (error: unknown) {
     console.error('Sync sermons trigger error:', error);
     return NextResponse.json({ error: (error as Error).message }, { status: 500 });

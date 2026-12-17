@@ -16,7 +16,7 @@ export default async function Sermons() {
     .eq('id', 1)
     .single();
 
-  // Determine if we're in an active live monitoring window (Sunday 9 AM–1 PM IST or special event)
+  // Determine if we're in an active live monitoring window (Sunday 9:45 AM–1:45 PM IST or special event)
   const isDuringLiveHours = isLiveMonitoringWindow();
 
   // During monitoring hours: ALWAYS check YouTube for live streams (catches new streams even if DB says false)

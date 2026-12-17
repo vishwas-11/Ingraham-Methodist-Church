@@ -1,18 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { createClient } from '@/utils/supabase/client';
 import Link from 'next/link';
+import { useLiveStatus, LiveStatusState } from '@/hooks/useLiveStatus';
+import { isEventStreamableNow } from '@/utils/live-schedule';
 
-export interface LiveStatusData {
-  id?: number;
-  is_live: boolean;
-  platform: string | null;
-  video_id: string | null;
-  embed_url: string | null;
-  title: string | null;
-  thumbnail_url: string | null;
-}
+export type LiveStatusData = LiveStatusState;
 
 interface EventLivePlayerProps {
   initialLiveStatus: LiveStatusData | null;
@@ -23,50 +15,16 @@ export default function EventLivePlayer({
   initialLiveStatus,
   eventSlug,
 }: EventLivePlayerProps) {
-  const [liveStatus, setLiveStatus] = useState<LiveStatusData | null>(initialLiveStatus);
-  const supabase = createClient();
+  const { liveStatus, isEffectivelyLive } = useLiveStatus({
+    initialLiveStatus,
+    pollDuringWindow: isEventStreamableNow(eventSlug),
+  });
 
-  useEffect(() => {
-    // Initial client fetch
-    const fetchStatus = async () => {
-      try {
-        const { data } = await supabase
-          .from('live_status')
-          .select('*')
-          .eq('id', 1)
-          .single();
-        if (data) {
-          setLiveStatus(data as LiveStatusData);
-        }
-      } catch (err) {
-        console.error('Failed to fetch event live status:', err);
-      }
-    };
-    fetchStatus();
-
-    // Subscribe to realtime live_status changes
-    const channel = supabase
-      .channel(`live-status-event-${eventSlug}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'live_status',
-          filter: 'id=eq.1',
-        },
-        (payload) => {
-          setLiveStatus(payload.new as LiveStatusData);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [supabase, eventSlug]);
-
-  const isLive = Boolean(liveStatus?.is_live && liveStatus?.embed_url);
+  const isLive = Boolean(
+    isEffectivelyLive &&
+      isEventStreamableNow(eventSlug) &&
+      liveStatus?.embed_url
+  );
 
   if (!isLive) return null;
 
