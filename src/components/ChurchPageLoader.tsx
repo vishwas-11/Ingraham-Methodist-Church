@@ -59,16 +59,16 @@ export default function ChurchPageLoader() {
         <div className="absolute top-0 left-1/6 right-1/6 h-[1.5px] bg-gradient-to-r from-transparent via-[#CDAA63]/70 to-transparent" />
 
         {/* Sacred Cross & Flame Medallion */}
-        <div className="relative w-16 h-16 mb-5 flex items-center justify-center">
+        <div className="relative w-16 h-16 mb-5 flex items-center justify-center rounded-full bg-[#F4E7D3] border border-[#CDAA63]/60 shadow-[0_0_24px_rgba(205,170,99,0.28),inset_0_2px_6px_rgba(59,11,20,0.14)]">
           {/* Pulsing Luminous Halo Rings */}
-          <div className="absolute inset-0 rounded-full border border-[#CDAA63]/25 animate-ping opacity-20" style={{ animationDuration: "3s" }} />
-          <div className="absolute -inset-1 rounded-full border border-[#CDAA63]/30 animate-pulse" style={{ animationDuration: "2.4s" }} />
+          <div className="absolute -inset-1 rounded-full border border-[#CDAA63]/35 animate-ping opacity-25" style={{ animationDuration: "3s" }} />
+          <div className="absolute -inset-2 rounded-full border border-[#CDAA63]/30 animate-pulse" style={{ animationDuration: "2.4s" }} />
 
           {/* Official Methodist Cross & Flame Logo */}
           <img
             src="/Methodist_logo (2).png"
             alt="Methodist Cross & Flame"
-            className="h-12 w-auto object-contain drop-shadow-[0_2px_12px_rgba(205,170,99,0.45)] relative z-10 brightness-[1.08]"
+            className="h-11 w-auto object-contain drop-shadow-[0_1px_4px_rgba(59,11,20,0.2)] relative z-10"
           />
         </div>
 
