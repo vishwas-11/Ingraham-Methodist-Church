@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import { checkLiveStatusFromYouTube, autoRenewYouTubeSubscription } from '@/utils/youtube-sync';
 import { isLiveMonitoringWindow } from '@/utils/live-schedule';
@@ -44,6 +45,7 @@ export async function GET(request: Request) {
             last_checked: new Date().toISOString(),
           })
           .eq('id', 1);
+        revalidatePath('/sermons');
       }
 
       if (isAuthorizedCron) {
@@ -68,6 +70,9 @@ export async function GET(request: Request) {
 
     // 4. Verify live status directly with YouTube API (runs even when is_live is true, so ended streams reset)
     const result = await checkLiveStatusFromYouTube();
+    if (Boolean(currentStatus?.is_live) !== result.isLive) {
+      revalidatePath('/sermons');
+    }
 
     // 5. Auto-renew YouTube Webhook subscription on cron calls
     if (isAuthorizedCron) {

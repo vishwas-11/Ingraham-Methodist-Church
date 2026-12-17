@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import * as cheerio from 'cheerio'; // We'll use cheerio to parse XML easily
 import { isLiveMonitoringWindow } from '@/utils/live-schedule';
@@ -112,6 +113,8 @@ export async function POST(request: Request) {
           }, { onConflict: 'video_id' });
         console.log(`Upserted ${videoId} to past_sermons with date ${actualPublishedAt}.`);
       }
+
+      revalidatePath('/sermons');
     }
 
     return new NextResponse('Webhook Processed', { status: 200 });

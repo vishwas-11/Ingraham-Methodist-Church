@@ -1,84 +1,30 @@
-import { createClient } from '@/utils/supabase/server';
+import { createClient } from '@supabase/supabase-js';
 import SermonsClient from './SermonsClient';
-import { syncPastSermonsFromYouTube, checkLiveStatusFromYouTube } from '@/utils/youtube-sync';
-import { isLiveMonitoringWindow } from '@/utils/live-schedule';
 
-// Disable static rendering for this page to always fetch fresh initial data
-export const dynamic = 'force-dynamic';
+// Cache at Vercel Edge CDN for 1 hour; automatically invalidated via revalidatePath('/sermons')
+// whenever the Sunday cron or YouTube webhook updates sermons or live status.
+export const revalidate = 3600;
 
 export default async function Sermons() {
-  const supabase = await createClient();
+  // Use cookie-less public client so Next.js can statically cache (ISR) this route
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  );
 
-  // Fetch initial live status
-  let { data: liveStatus } = await supabase
-    .from('live_status')
-    .select('*')
-    .eq('id', 1)
-    .single();
-
-  // Determine if we're in an active live monitoring window (Sunday 9:45 AM–1:45 PM IST or special event)
-  const isDuringLiveHours = isLiveMonitoringWindow();
-
-  // During monitoring hours: ALWAYS check YouTube for live streams (catches new streams even if DB says false)
-  // Outside monitoring hours: only verify if DB says live (prevents stuck "live" state)
-  const shouldCheckYouTube = isDuringLiveHours || liveStatus?.is_live;
-
-  if (shouldCheckYouTube) {
-    try {
-      const liveCheck = await checkLiveStatusFromYouTube();
-      if (liveCheck.isLive && liveStatus) {
-        // YouTube says live — update local state for SSR
-        liveStatus.is_live = true;
-        liveStatus.video_id = liveCheck.videoId ?? liveStatus.video_id;
-        // Re-fetch full live_status from Supabase since checkLiveStatusFromYouTube updated it
-        const { data: freshLiveStatus } = await supabase
-          .from('live_status')
-          .select('*')
-          .eq('id', 1)
-          .single();
-        if (freshLiveStatus) {
-          liveStatus = freshLiveStatus;
-        }
-      } else if (!liveCheck.isLive && liveStatus) {
-        liveStatus.is_live = false;
-      }
-    } catch (e) {
-      console.error('Failed to verify live status on load:', e);
-    }
-  }
-
-  // Fetch past sermons (latest 10 max)
-  let { data: pastSermons } = await supabase
-    .from('past_sermons')
-    .select('*')
-    .order('published_at', { ascending: false })
-    .limit(10);
-
-  // Auto-heal check: If pastSermons is empty or older than 6 days, auto-sync from YouTube
-  const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000;
-  const isOutdated = !pastSermons || pastSermons.length === 0 || 
-    (pastSermons[0]?.published_at && (Date.now() - new Date(pastSermons[0].published_at).getTime() > SIX_DAYS_MS));
-
-  if (isOutdated) {
-    try {
-      await syncPastSermonsFromYouTube();
-      const { data: freshSermons } = await supabase
-        .from('past_sermons')
-        .select('*')
-        .order('published_at', { ascending: false })
-        .limit(10);
-      if (freshSermons && freshSermons.length > 0) {
-        pastSermons = freshSermons;
-      }
-    } catch (err) {
-      console.error('Auto-heal sermon sync failed:', err);
-    }
-  }
+  const [{ data: liveStatus }, { data: pastSermons }] = await Promise.all([
+    supabase.from('live_status').select('*').eq('id', 1).single(),
+    supabase
+      .from('past_sermons')
+      .select('*')
+      .order('published_at', { ascending: false })
+      .limit(10),
+  ]);
 
   return (
-    <SermonsClient 
-      initialLiveStatus={liveStatus || null} 
-      initialPastSermons={pastSermons || []} 
+    <SermonsClient
+      initialLiveStatus={liveStatus || null}
+      initialPastSermons={pastSermons || []}
     />
   );
 }

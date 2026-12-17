@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   syncPastSermonsFromYouTube,
   autoRenewYouTubeSubscription,
@@ -25,6 +26,8 @@ export async function GET(request: Request) {
 
     // 3. Auto-renew YouTube PubSubHubbub subscription so webhooks never expire
     await autoRenewYouTubeSubscription();
+
+    revalidatePath('/sermons');
 
     return NextResponse.json({
       success: true,
