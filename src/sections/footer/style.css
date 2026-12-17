@@ -346,13 +346,33 @@
     margin: 0;
   }
 
-  .location-tag {
+  .footer-verse {
     display: inline-flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: baseline;
     gap: 6px;
-    color: #cdaa63;
     font-size: 13px;
-    letter-spacing: 0.06em;
+    line-height: 19px;
+    text-align: right;
+  }
+
+  .footer-verse-quote {
+    font-family: var(--font-playfair), "Playfair Display", Georgia, serif;
+    font-style: italic;
+    color: rgba(244, 231, 211, 0.85);
+  }
+
+  .footer-verse-ref {
+    color: #cdaa63;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    .footer-verse {
+      text-align: left;
+    }
   }
 
   .wordmark-wrap {

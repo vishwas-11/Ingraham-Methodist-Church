@@ -39,7 +39,7 @@ export default function TopNavBar() {
         }`}
       id="top-nav"
     >
-      <div className="flex justify-between items-center w-full px-margin-mobile md:px-[110px] max-w-[1600px] mx-auto">
+      <div className="relative flex justify-between items-center w-full px-margin-mobile md:px-[110px] max-w-[1600px] mx-auto">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
           <img
@@ -61,8 +61,8 @@ export default function TopNavBar() {
           </div>
         </Link>
 
-        {/* Nav Links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-8">
+        {/* Nav Links (Desktop — Centered) */}
+        <nav className="hidden md:flex items-center gap-8 md:absolute md:left-1/2 md:-translate-x-1/2">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -84,33 +84,12 @@ export default function TopNavBar() {
           })}
         </nav>
 
-        {/* Trailing Action */}
-        <div className="flex items-center gap-4">
-          <Link
-            href="/giving"
-            className="hidden md:inline-flex group relative overflow-hidden bg-[#3B0B14] px-6 py-2.5 rounded-full transition-all duration-300 items-center justify-center border border-[#5C1120]/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_4px_14px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_6px_20px_rgba(0,0,0,0.4)] hover:border-[#731528]/80 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-          >
-            {/* Subtle Depth Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.07] to-transparent pointer-events-none rounded-full"></div>
-
-            {/* Realistic Subtle Grain (No heavy contrast) */}
-            <div
-              className="absolute inset-0 mix-blend-overlay opacity-[0.25] pointer-events-none rounded-full"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }}
-            ></div>
-
-            {/* Textured Embossed Text (Matching Ingraham Shalom Typography) */}
-            <div className="relative z-10 flex items-center justify-center">
-              <span className="text-embossed-letterpress text-[14px] md:text-[15px] transition-all duration-300">
-                Support Our Mission
-              </span>
-            </div>
-          </Link>
-          {/* Mobile Menu Button */}
+        {/* Trailing Action (Mobile Menu Button) */}
+        <div className="flex items-center gap-4 md:hidden">
           <button
             aria-label="Menu"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`md:hidden p-2 hover:opacity-70 transition-opacity z-50 ${isMobileMenuOpen || useDarkText ? 'text-on-surface' : 'text-surface'}`}
+            className={`p-2 hover:opacity-70 transition-opacity z-50 ${isMobileMenuOpen || useDarkText ? 'text-on-surface' : 'text-surface'}`}
           >
             <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>
               {isMobileMenuOpen ? 'close' : 'menu'}
@@ -152,27 +131,6 @@ export default function TopNavBar() {
               </Link>
             );
           })}
-          <Link
-            href="/giving"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="mt-4 group relative overflow-hidden bg-[#3B0B14] px-6 py-3 rounded-full transition-all duration-300 flex items-center justify-center border border-[#5C1120]/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_4px_14px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_6px_20px_rgba(0,0,0,0.4)] hover:border-[#731528]/80 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-          >
-            {/* Subtle Depth Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.07] to-transparent pointer-events-none rounded-full"></div>
-
-            {/* Realistic Subtle Grain (No heavy contrast) */}
-            <div
-              className="absolute inset-0 mix-blend-overlay opacity-[0.25] pointer-events-none rounded-full"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }}
-            ></div>
-
-            {/* Textured Embossed Text (Matching Ingraham Shalom Typography) */}
-            <div className="relative z-10 flex items-center justify-center">
-              <span className="text-embossed-letterpress text-[15px] transition-all duration-300">
-                Support Our Mission
-              </span>
-            </div>
-          </Link>
         </div>
       </div>
     </header>

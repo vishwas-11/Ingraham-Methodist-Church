@@ -44,7 +44,7 @@ const FOOTER_GROUPS: FooterGroup[] = [
       { text: 'Sermons', href: '/sermons' },
       { text: 'Ministries', href: '/ministries' },
       { text: 'Events', href: '/events' },
-      { text: 'Give Online', href: '/giving' },
+      { text: 'Give Online', href: '/contact#support-our-mission' },
       { text: 'Reach Us', href: '/contact' },
     ],
   },
@@ -354,7 +354,12 @@ export default function FooterSection() {
 
         <div className="footer-bottom">
           <p>&copy; 2026 Ingraham Shalom Methodist Church</p>
-          <span className="location-tag">Ghaziabad, India</span>
+          <p className="footer-verse">
+            <span className="footer-verse-quote">
+              &ldquo;Welcome one another, just as Christ has welcomed you.&rdquo;
+            </span>{' '}
+            <span className="footer-verse-ref">&mdash; Romans 15:7</span>
+          </p>
         </div>
       </footer>
 
