@@ -8,18 +8,19 @@ import { isEventStreamableNow } from '@/utils/live-schedule';
 interface EventCardProps {
   event: ChurchEvent;
   buttonText?: string;
+  compact?: boolean;
 }
 
-export default function EventCard({ event, buttonText = 'Discover More' }: EventCardProps) {
+export default function EventCard({ event, buttonText = 'Discover More', compact = false }: EventCardProps) {
   const isYoutube = Boolean(event.youtubeUrl || event.image.includes('youtube.com'));
   const { isEffectivelyLive } = useLiveStatus();
   const baseStatus = getResolvedEventStatus(event);
   const status = isEffectivelyLive && isEventStreamableNow(event.slug) ? 'live' : baseStatus;
 
   return (
-    <div className="bg-gradient-to-b from-[#3B0B14] via-[#2A050B] to-[#1A0307] rounded-[28px] border-2 border-[#CDAA63]/70 hover:border-[#CDAA63] shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_14px_40px_rgba(74,15,26,0.45)] transition-all duration-300 flex flex-col group relative p-4 overflow-hidden">
+    <div className={`bg-gradient-to-b from-[#3B0B14] via-[#2A050B] to-[#1A0307] rounded-[28px] border-2 border-[#CDAA63]/70 hover:border-[#CDAA63] shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_14px_40px_rgba(74,15,26,0.45)] transition-all duration-300 flex flex-col group relative overflow-hidden ${compact ? 'p-3' : 'p-4'}`}>
       {/* Top Media Section */}
-      <Link href={`/events/${event.slug}`} className="relative aspect-[4/3] w-full rounded-[20px] overflow-hidden block bg-[#1A0307] border border-[#CDAA63]/20 shadow-inner">
+      <Link href={`/events/${event.slug}`} className={`relative w-full rounded-[20px] overflow-hidden block bg-[#1A0307] border border-[#CDAA63]/20 shadow-inner ${compact ? 'aspect-[16/10]' : 'aspect-[4/3]'}`}>
         <img
           src={event.image}
           alt={event.title}
@@ -57,7 +58,7 @@ export default function EventCard({ event, buttonText = 'Discover More' }: Event
       {/* Bottom Content Section */}
       <div className="pt-2 px-2 pb-2 flex flex-col flex-grow relative">
         {/* Smooth Warm Gold Ribbon Date Badge */}
-        <div className="self-center -mt-6 mb-4 z-30 relative whitespace-nowrap">
+        <div className={`self-center -mt-6 z-30 relative whitespace-nowrap ${compact ? 'mb-2.5' : 'mb-4'}`}>
           <div className="px-5 py-1.5 bg-gradient-to-r from-[#E5BF74] via-[#CDAA63] to-[#E5BF74] border border-[#8C6D46]/60 text-[#1A0307] rounded-full font-mono text-[12px] font-bold flex items-center gap-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.4)]">
             <span className="material-symbols-outlined text-[15px] text-[#1A0307]">calendar_month</span>
             <span>{event.date}</span>
@@ -65,12 +66,12 @@ export default function EventCard({ event, buttonText = 'Discover More' }: Event
         </div>
 
         {/* Event Title in Large White/Gold Elegant Serif Font */}
-        <h3 className="font-playfair text-[20px] font-bold text-[#F4E7D3] leading-[1.3] mb-3 group-hover:text-[#CDAA63] transition-colors line-clamp-2 drop-shadow-sm">
+        <h3 className={`font-playfair font-bold text-[#F4E7D3] leading-[1.3] group-hover:text-[#CDAA63] transition-colors line-clamp-2 drop-shadow-sm ${compact ? 'text-[18px] mb-2' : 'text-[20px] mb-3'}`}>
           <Link href={`/events/${event.slug}`}>{event.title}</Link>
         </h3>
 
         {/* Description in Clean Warm Sans-Serif Font */}
-        <p className="font-sans text-[#E0D5C1] text-[14px] leading-relaxed mb-6 flex-grow line-clamp-3">
+        <p className={`font-sans text-[#E0D5C1] leading-relaxed flex-grow ${compact ? 'text-[13px] mb-4 line-clamp-2' : 'text-[14px] mb-6 line-clamp-3'}`}>
           {event.shortDescription}
         </p>
 
@@ -81,7 +82,7 @@ export default function EventCard({ event, buttonText = 'Discover More' }: Event
             status === 'live'
               ? 'bg-red-600 hover:bg-red-500 text-white border-red-400 shadow-[0_4px_16px_rgba(220,38,38,0.5)]'
               : 'bg-[#CDAA63] hover:bg-[#E5BF74] text-[#1A0307] border-[#F4E7D3]/20 shadow-[0_4px_14px_rgba(0,0,0,0.3)]'
-          } px-6 py-2.5 rounded-full font-label-md text-[14px] font-bold transition-all duration-300 self-start inline-flex items-center gap-2 border group/btn`}
+          } ${compact ? 'px-5 py-2 text-[13px]' : 'px-6 py-2.5 text-[14px]'} rounded-full font-label-md font-bold transition-all duration-300 self-start inline-flex items-center gap-2 border group/btn`}
         >
           {status === 'live' ? 'Watch Live' : buttonText}{' '}
           <span className="material-symbols-outlined text-[18px] group-hover/btn:translate-x-1 transition-transform duration-300">
