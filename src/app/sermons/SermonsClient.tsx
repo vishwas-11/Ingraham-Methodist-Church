@@ -79,6 +79,20 @@ export default function SermonsClient({
   }, []);
 
   useEffect(() => {
+    let active = true;
+
+    // Fetch latest live_status on mount so ISR-cached HTML always reflects real-time state
+    supabase
+      .from('live_status')
+      .select('*')
+      .eq('id', 1)
+      .single()
+      .then(({ data }) => {
+        if (active && data) {
+          setLiveStatus(data as LiveStatus);
+        }
+      });
+
     // Subscribe to live_status changes via Supabase Realtime
     const channel = supabase
       .channel('schema-db-changes')
@@ -91,12 +105,13 @@ export default function SermonsClient({
           filter: 'id=eq.1',
         },
         (payload) => {
-          setLiveStatus(payload.new as LiveStatus);
+          if (active) setLiveStatus(payload.new as LiveStatus);
         }
       )
       .subscribe();
 
     return () => {
+      active = false;
       supabase.removeChannel(channel);
     };
   }, [supabase]);
