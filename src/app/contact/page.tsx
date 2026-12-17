@@ -6,6 +6,11 @@ import { usePageLoader } from "@/context/LoadingContext";
 export default function ContactUs() {
   const { startLoading, stopLoading } = usePageLoader();
   const [submitted, setSubmitted] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const toggleFaq = (index: number) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +51,7 @@ export default function ContactUs() {
       </section>
 
       {/* Bento Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full pb-24 md:pb-32">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full pb-16 md:pb-24">
         
         {/* Contact Form (Left Span 7) */}
         <div className="lg:col-span-7 bg-surface-container-lowest rounded-xl p-6 md:p-8 border border-warm-brown shadow-sm relative overflow-hidden reveal-on-scroll">
@@ -212,6 +217,163 @@ export default function ContactUs() {
           
         </div>
       </div>
+
+      {/* ==========================================
+          SUPPORT OUR MISSION (MERGED GIVING SECTION)
+         ========================================== */}
+      <section
+        id="support-our-mission"
+        className="scroll-mt-24 pt-16 md:pt-20 border-t border-warm-brown/30 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-on-scroll"
+      >
+        <div className="text-center max-w-2xl mx-auto mb-stack-lg">
+          <span className="font-label-md tracking-[0.2em] uppercase text-[12px] text-[#7A451A] font-bold block mb-2">
+            Generosity &amp; Stewardship
+          </span>
+          <h2 className="font-display-md text-[36px] md:text-[48px] leading-[1.1] font-bold text-primary-container mb-4">
+            Support Our Mission
+          </h2>
+          <p className="font-body-md text-on-surface-variant mb-4">
+            Your generosity enables us to serve our community, maintain our historic sanctuary, and spread love and grace. Join us in making a lasting impact.
+          </p>
+          <div className="inline-flex items-center gap-2 text-xs font-label-md text-on-surface-variant bg-secondary-container/60 border border-warm-brown/30 px-4 py-1.5 rounded-full">
+            <span className="material-symbols-outlined text-[16px] text-primary-container">lock</span>
+            <span>Secure &amp; Encrypted Giving</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+          {/* Primary: Online Giving */}
+          <div className="md:col-span-8 bg-secondary-container rounded-[24px] p-stack-md flex flex-col justify-between shadow-ambient transition-transform hover:-translate-y-1 duration-300">
+            <div className="space-y-4 mb-stack-md">
+              <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+                <span className="material-symbols-outlined">credit_card</span>
+              </div>
+              <h3 className="font-headline-sm text-primary-container">Give Online</h3>
+              <p className="font-body-md text-on-secondary-container">
+                The most convenient way to support our ministries. Make a one-time gift or set up recurring donations securely through our online portal.
+              </p>
+            </div>
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                startLoading("Connecting to Giving Portal...");
+                setTimeout(() => {
+                  stopLoading();
+                  alert("Thank you! You are being redirected to the secure giving portal.");
+                }, 1200);
+              }}
+            >
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <button className="py-2 border border-primary-container/20 rounded-lg text-primary-container hover:bg-primary-container hover:text-on-primary transition-colors font-label-md active:scale-95" type="button">$25</button>
+                <button className="py-2 border border-primary-container/20 rounded-lg text-primary-container hover:bg-primary-container hover:text-on-primary transition-colors font-label-md active:scale-95" type="button">$50</button>
+                <button className="py-2 bg-primary-container text-on-primary rounded-lg font-label-md shadow-ambient active:scale-95" type="button">$100</button>
+                <button className="py-2 border border-primary-container/20 rounded-lg text-primary-container hover:bg-primary-container hover:text-on-primary transition-colors font-label-md active:scale-95" type="button">Other</button>
+              </div>
+              <button className="w-full bg-primary-container text-on-primary py-3 rounded-lg font-label-md hover:opacity-90 transition-opacity active:scale-[0.98] cursor-pointer" type="submit">
+                Continue to Secure Payment
+              </button>
+            </form>
+          </div>
+
+          {/* Secondary Options Stack */}
+          <div className="md:col-span-4 flex flex-col gap-gutter">
+            {/* Bank Transfer */}
+            <div className="flex-1 bg-surface rounded-[24px] p-stack-md border border-warm-brown/30 flex flex-col justify-center">
+              <div className="flex items-start space-x-4">
+                <div className="p-2 bg-surface-variant rounded-lg text-primary-container">
+                  <span className="material-symbols-outlined">account_balance</span>
+                </div>
+                <div>
+                  <h3 className="font-label-md text-primary-container mb-1">Bank Transfer</h3>
+                  <p className="font-caption text-on-surface-variant mb-4">Direct ACH transfers with lower processing fees, ensuring more of your gift goes to ministry.</p>
+                  <a className="font-label-md text-primary-container underline hover:opacity-80" href="#support-our-mission">View Instructions</a>
+                </div>
+              </div>
+            </div>
+            {/* In Person */}
+            <div className="flex-1 bg-surface rounded-[24px] p-stack-md border border-warm-brown/30 flex flex-col justify-center relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-4 opacity-10">
+                <span className="material-symbols-outlined text-[64px]">church</span>
+              </div>
+              <div className="relative z-10 flex items-start space-x-4">
+                <div className="p-2 bg-surface-variant rounded-lg text-primary-container">
+                  <span className="material-symbols-outlined">volunteer_activism</span>
+                </div>
+                <div>
+                  <h3 className="font-label-md text-primary-container mb-1">In Person</h3>
+                  <p className="font-caption text-on-surface-variant mb-4">Place your gift in the offering plates during any of our Sunday worship services.</p>
+                  <span className="font-caption text-outline italic">Envelopes available in pews.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Giving FAQ Section */}
+      <section className="bg-surface-container-low pt-stack-lg pb-24 md:pb-32 px-margin-mobile md:px-margin-desktop mt-stack-lg reveal-on-scroll">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-stack-md">
+            <h2 className="font-headline-sm text-primary-container">Giving FAQ</h2>
+          </div>
+          <div className="space-y-4">
+            {/* FAQ Item 1 */}
+            <div
+              className="bg-surface rounded-xl border border-warm-brown/30 p-6 cursor-pointer hover:bg-surface-bright transition-colors"
+              onClick={() => toggleFaq(1)}
+            >
+              <div className="flex justify-between items-center">
+                <h3 className="font-label-md text-on-surface">Is my online giving secure?</h3>
+                <span className="material-symbols-outlined text-outline">
+                  {openFaq === 1 ? 'expand_less' : 'expand_more'}
+                </span>
+              </div>
+              {openFaq === 1 && (
+                <div className="mt-4 font-body-md text-on-surface-variant">
+                  Yes, we use industry-standard encryption and partner with leading payment processors to ensure your financial information is kept completely secure and private.
+                </div>
+              )}
+            </div>
+
+            {/* FAQ Item 2 */}
+            <div
+              className="bg-surface rounded-xl border border-warm-brown/30 p-6 cursor-pointer hover:bg-surface-bright transition-colors"
+              onClick={() => toggleFaq(2)}
+            >
+              <div className="flex justify-between items-center">
+                <h3 className="font-label-md text-on-surface">Can I set up recurring donations?</h3>
+                <span className="material-symbols-outlined text-outline">
+                  {openFaq === 2 ? 'expand_less' : 'expand_more'}
+                </span>
+              </div>
+              {openFaq === 2 && (
+                <div className="mt-4 font-body-md text-on-surface-variant">
+                  Yes, you can easily set up recurring weekly or monthly donations through our secure payment portal.
+                </div>
+              )}
+            </div>
+
+            {/* FAQ Item 3 */}
+            <div
+              className="bg-surface rounded-xl border border-warm-brown/30 p-6 cursor-pointer hover:bg-surface-bright transition-colors"
+              onClick={() => toggleFaq(3)}
+            >
+              <div className="flex justify-between items-center">
+                <h3 className="font-label-md text-on-surface">Are my donations tax-deductible?</h3>
+                <span className="material-symbols-outlined text-outline">
+                  {openFaq === 3 ? 'expand_less' : 'expand_more'}
+                </span>
+              </div>
+              {openFaq === 3 && (
+                <div className="mt-4 font-body-md text-on-surface-variant">
+                  Yes, all donations are tax-deductible to the extent allowed by law. You will receive an annual statement of your giving for tax purposes.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -38,33 +38,42 @@ export default function VideoScrollBackground() {
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { alpha: false });
     if (!context) return;
 
     let cancelled = false;
-    const images: HTMLImageElement[] = new Array(FRAME_COUNT);
+    const images: (HTMLImageElement | undefined)[] = new Array(FRAME_COUNT);
     const scrollObj = { frame: 0 };
+    let lastDrawnIndex = -1;
 
-    const render = () => {
+    const drawFrame = (force = false) => {
       const targetIndex = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(scrollObj.frame)));
-      // Fall back to nearest already-loaded frame if target frame is still downloading
+
+      let resolvedIndex = targetIndex;
       let img = images[targetIndex];
       if (!img || !img.complete || img.naturalWidth === 0) {
+        img = undefined;
         for (let offset = 1; offset < FRAME_COUNT; offset++) {
-          const prev = images[targetIndex - offset];
+          const prevIdx = targetIndex - offset;
+          const prev = prevIdx >= 0 ? images[prevIdx] : undefined;
           if (prev?.complete && prev.naturalWidth > 0) {
             img = prev;
+            resolvedIndex = prevIdx;
             break;
           }
-          const next = images[targetIndex + offset];
+          const nextIdx = targetIndex + offset;
+          const next = nextIdx < FRAME_COUNT ? images[nextIdx] : undefined;
           if (next?.complete && next.naturalWidth > 0) {
             img = next;
+            resolvedIndex = nextIdx;
             break;
           }
         }
       }
 
       if (!img || !img.complete || img.naturalWidth === 0) return;
+      if (!force && resolvedIndex === lastDrawnIndex) return;
+      lastDrawnIndex = resolvedIndex;
 
       const cw = canvas.width;
       const ch = canvas.height;
@@ -75,7 +84,7 @@ export default function VideoScrollBackground() {
       const x = cw / 2 - (iw / 2) * scale;
       const y = ch / 2 - (ih / 2) * scale;
 
-      context.clearRect(0, 0, cw, ch);
+      // Full-bleed cover draw without clearRect avoids 1-frame flash between frames
       context.drawImage(img, x, y, iw * scale, ih * scale);
     };
 
@@ -84,64 +93,82 @@ export default function VideoScrollBackground() {
         if (cancelled) return resolve();
         const img = new Image();
         img.decoding = 'async';
-        img.onload = () => {
-          if (indexOneBased === 1) render();
+        img.onload = async () => {
+          try {
+            if (typeof img.decode === 'function') {
+              await img.decode();
+            }
+          } catch {
+            // Ignore decode errors and fall back to standard drawImage
+          }
+          if (cancelled) return resolve();
+          images[indexOneBased - 1] = img;
+
+          const activeTarget = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(scrollObj.frame)));
+          if (indexOneBased === 1 || Math.abs(indexOneBased - 1 - activeTarget) <= 2) {
+            drawFrame(true);
+          }
           resolve();
         };
         img.onerror = () => resolve();
         img.src = getFrameSrc(indexOneBased);
-        images[indexOneBased - 1] = img;
       });
 
-    // Progressive preload: frame 1 immediately, then keyframe stride (every 6th), then remaining in small batches
-    const preloadProgressively = async () => {
+    // Sequential batched preloading so top-of-page frames are 100% ready first
+    const preloadSequentially = async () => {
       await loadFrame(1);
       if (cancelled) return;
 
-      const keyframes: number[] = [];
-      const rest: number[] = [];
-      for (let i = 2; i <= FRAME_COUNT; i++) {
-        if (i % 6 === 0) keyframes.push(i);
-        else rest.push(i);
-      }
-
-      const loadInBatches = async (indices: number[], batchSize: number) => {
-        for (let i = 0; i < indices.length; i += batchSize) {
-          if (cancelled) return;
-          await Promise.all(indices.slice(i, i + batchSize).map(loadFrame));
+      const batchSize = 8;
+      for (let start = 2; start <= FRAME_COUNT; start += batchSize) {
+        if (cancelled) return;
+        const batch: Promise<void>[] = [];
+        for (let i = start; i < start + batchSize && i <= FRAME_COUNT; i++) {
+          batch.push(loadFrame(i));
         }
-      };
-
-      await loadInBatches(keyframes, 6);
-      await loadInBatches(rest, 8);
+        await Promise.all(batch);
+      }
     };
 
-    preloadProgressively();
+    preloadSequentially();
 
     const handleResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
-      render();
+      drawFrame(true);
+      ScrollTrigger.refresh();
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
+    // Refresh ScrollTrigger when dynamic sections (e.g., Footer) change total scroll height
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const bodyObserver = new ResizeObserver(() => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      }, 120);
+    });
+    bodyObserver.observe(document.body);
+
     const tl = gsap.to(scrollObj, {
       frame: FRAME_COUNT - 1,
-      snap: "frame",
       ease: "none",
       scrollTrigger: {
         start: 0,
         end: "max",
-        scrub: 0.5,
+        scrub: 0.35,
+        invalidateOnRefresh: true,
       },
-      onUpdate: render,
+      onUpdate: () => drawFrame(false),
     });
 
     return () => {
       cancelled = true;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      bodyObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       if (tl.scrollTrigger) tl.scrollTrigger.kill();
       tl.kill();

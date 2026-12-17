@@ -1,7 +1,13 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import NextLink from 'next/link';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface FooterLinkItem {
   text: string;
@@ -38,7 +44,7 @@ const FOOTER_GROUPS: FooterGroup[] = [
       { text: 'Sermons', href: '/sermons' },
       { text: 'Ministries', href: '/ministries' },
       { text: 'Events', href: '/events' },
-      { text: 'Give Online', href: '/giving' },
+      { text: 'Give Online', href: '/contact#support-our-mission' },
       { text: 'Reach Us', href: '/contact' },
     ],
   },
@@ -219,9 +225,50 @@ function HeadingLineIcon({ icon }: { icon: FooterGroup['icon'] }) {
 }
 
 export default function FooterSection() {
+  const stageRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const backdrop = backdropRef.current;
+    const footerEl = footerRef.current;
+    if (!stage || !backdrop || !footerEl) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const clampProgress = gsap.utils.clamp(0, 1);
+
+    const ctx = gsap.context(() => {
+      gsap.set(footerEl, { opacity: 0.65, y: 14 });
+      gsap.set(backdrop, { opacity: 0.85 });
+
+      ScrollTrigger.create({
+        trigger: stage,
+        start: 'top 95%',
+        end: 'top 50%',
+        scrub: true,
+        onUpdate: (self) => {
+          const p = clampProgress(self.progress);
+          gsap.set(footerEl, {
+            opacity: gsap.utils.interpolate(0.65, 1, p),
+            y: gsap.utils.interpolate(14, 0, p),
+          });
+          gsap.set(backdrop, {
+            opacity: gsap.utils.interpolate(0.85, 1, p),
+          });
+        },
+      });
+    }, stage);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <main className="footer-stage">
-      <footer>
+    <main className="footer-stage" ref={stageRef}>
+      <div className="footer-backdrop" ref={backdropRef} aria-hidden="true" />
+      <footer ref={footerRef}>
         <div className="footer-top">
           <NextLink className="brand" href="/" aria-label="Ingraham Shalom Methodist Church — Home">
             <span className="brand-emblem">
@@ -307,7 +354,12 @@ export default function FooterSection() {
 
         <div className="footer-bottom">
           <p>&copy; 2026 Ingraham Shalom Methodist Church</p>
-          <span className="location-tag">Ghaziabad, India</span>
+          <p className="footer-verse">
+            <span className="footer-verse-quote">
+              &ldquo;Welcome one another, just as Christ has welcomed you.&rdquo;
+            </span>{' '}
+            <span className="footer-verse-ref">&mdash; Romans 15:7</span>
+          </p>
         </div>
       </footer>
 
