@@ -103,19 +103,19 @@ export default async function Home() {
       </section>
 
       {/* Demo Component 1: Upcoming Events */}
-      <section className="relative w-full py-24 md:py-32 px-margin-mobile md:px-margin-desktop z-10">
+      <section className="relative w-full py-14 md:pt-20 md:pb-12 px-margin-mobile md:px-margin-desktop z-10">
         <div className="absolute inset-0 bg-[rgba(25,8,8,0.35)] pointer-events-none z-0"></div>
         <div 
           className="max-w-[1200px] mx-auto reveal-on-scroll relative z-10"
           suppressHydrationWarning
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-7 gap-4">
             <div>
-              <h2 className="font-display-lg text-[32px] md:text-[48px] font-bold text-[#F4E7D3] leading-tight" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.8)' }}>
+              <h2 className="font-display-lg text-[30px] md:text-[42px] font-bold text-[#F4E7D3] leading-tight" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.8)' }}>
                 Church <span className="font-playfair italic font-semibold text-[#F4E7D3]">Events</span>
               </h2>
               <p 
-                className="font-body-md text-[#F4E7D3] font-medium text-[16px] mt-4 max-w-xl animate-smooth-render" 
+                className="font-body-md text-[#F4E7D3] font-medium text-[14px] md:text-[15px] mt-2 max-w-xl animate-smooth-render" 
                 style={{ textShadow: '0 2px 16px rgba(0,0,0,0.85)' }}
                 suppressHydrationWarning
               >
@@ -141,31 +141,31 @@ export default async function Home() {
       </section>
 
       {/* Website Navigation Features Section */}
-      <section className="relative w-full py-24 md:py-40 px-margin-mobile md:px-margin-desktop z-10 border-t border-[#CDAA63]/10 overflow-hidden">
+      <section className="relative w-full py-14 md:py-20 px-margin-mobile md:px-margin-desktop z-10 border-t border-[#CDAA63]/10 overflow-hidden">
         <div className="absolute inset-0 bg-[rgba(15,5,5,0.7)] pointer-events-none z-0"></div>
         <div className="max-w-[1400px] mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             
             {/* Left Column: Sticky Typography */}
             <div 
-              className="lg:col-span-5 lg:sticky top-40 lg:pr-12 reveal-on-scroll"
+              className="lg:col-span-5 lg:sticky top-28 lg:pr-10 reveal-on-scroll"
               suppressHydrationWarning
             >
-              <div className="inline-flex items-center gap-3 mb-8">
+              <div className="inline-flex items-center gap-3 mb-5">
                 <span className="w-12 h-px bg-gradient-to-r from-[#CDAA63] to-transparent"></span>
                 <span className="font-label-md tracking-[0.2em] uppercase text-[11px] text-[#CDAA63]">Digital Campus</span>
               </div>
-              <h2 className="font-display-lg text-[40px] md:text-[56px] lg:text-[72px] text-[#F4E7D3] leading-[1.05] drop-shadow-sm mb-8 tracking-tight" style={{ textShadow: '0 2px 24px rgba(0,0,0,.4)' }}>
+              <h2 className="font-display-lg text-[36px] md:text-[48px] lg:text-[60px] text-[#F4E7D3] leading-[1.05] drop-shadow-sm mb-5 tracking-tight" style={{ textShadow: '0 2px 24px rgba(0,0,0,.4)' }}>
                 Explore <br />
                 <span className="font-playfair italic font-normal text-[#CDAA63]">Ingraham</span>
               </h2>
-              <p className="font-body-md text-[#D9C7B3] text-[16px] md:text-[18px] leading-relaxed max-w-md mb-8 lg:mb-0 opacity-90">
+              <p className="font-body-md text-[#D9C7B3] text-[15px] md:text-[16px] leading-relaxed max-w-md mb-6 lg:mb-0 opacity-90">
                 Navigate through our digital home to listen to past messages, connect deeply with our community, and explore the rich history that grounds us.
               </p>
             </div>
 
             {/* Right Column: Double-Bezel Cards */}
-            <div className="lg:col-span-7 flex flex-col gap-6 md:gap-8 reveal-stagger-parent">
+            <div className="lg:col-span-7 flex flex-col gap-3.5 md:gap-4 reveal-stagger-parent">
               {[
                 { title: "Sermons & Messages", desc: "Listen to past teachings and find spiritual nourishment for your daily walk.", href: "/sermons", number: "01" },
                 { title: "Ministries & Small Groups", desc: "Connect with others, grow in faith, and serve the community together.", href: "/ministries", number: "02" },
@@ -178,33 +178,33 @@ export default async function Home() {
                   suppressHydrationWarning
                 >
                   {/* Outer Shell (Double-Bezel) */}
-                  <div className="p-2 md:p-2.5 rounded-[2.5rem] bg-white/[0.02] border border-white/5 ring-1 ring-black/20 hover:bg-white/[0.04] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
+                  <div className="p-1.5 rounded-[2rem] bg-white/[0.02] border border-white/5 ring-1 ring-black/20 hover:bg-white/[0.04] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
                     
                     {/* Inner Core */}
-                    <div className="relative rounded-[calc(2.5rem-8px)] md:rounded-[calc(2.5rem-10px)] bg-[rgba(10,3,3,0.6)] backdrop-blur-xl p-8 md:p-12 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_8px_32px_rgba(0,0,0,0.3)] border border-white/[0.03]">
+                    <div className="relative rounded-[calc(2rem-6px)] bg-[rgba(10,3,3,0.6)] backdrop-blur-xl px-6 py-5 md:px-8 md:py-5 overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_8px_32px_rgba(0,0,0,0.3)] border border-white/[0.03]">
                       
                       {/* Inner ambient glow */}
                       <div className="absolute inset-0 bg-gradient-to-br from-[#CDAA63]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000 ease-out pointer-events-none"></div>
 
-                      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+                      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
                         
                         {/* Text Content */}
                         <div className="flex-grow">
-                          <div className="text-[#CDAA63]/40 font-label-md text-[13px] tracking-[0.2em] mb-4 group-hover:text-[#CDAA63]/80 transition-colors duration-500">
+                          <div className="text-[#CDAA63]/40 font-label-md text-[12px] tracking-[0.2em] mb-1.5 group-hover:text-[#CDAA63]/80 transition-colors duration-500">
                             {item.number}
                           </div>
-                          <h3 className="font-display-lg text-[28px] md:text-[36px] text-[#F4E7D3] mb-4 group-hover:text-white transition-colors duration-500">
+                          <h3 className="font-display-lg text-[22px] md:text-[28px] text-[#F4E7D3] mb-1.5 group-hover:text-white transition-colors duration-500">
                             {item.title}
                           </h3>
-                          <p className="font-body-md text-[#D9C7B3] text-[15px] md:text-[16px] leading-relaxed max-w-sm opacity-80 group-hover:opacity-100 transition-opacity duration-500">
+                          <p className="font-body-md text-[#D9C7B3] text-[14px] md:text-[15px] leading-relaxed max-w-md opacity-80 group-hover:opacity-100 transition-opacity duration-500">
                             {item.desc}
                           </p>
                         </div>
 
                         {/* Button-in-Button */}
                         <div className="shrink-0 self-start md:self-center">
-                          <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-center group-hover:bg-[#CDAA63] group-hover:border-[#CDAA63] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
-                            <span className="material-symbols-outlined text-[#F4E7D3] group-hover:text-[#190808] group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-hover:scale-105 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] text-[22px]">
+                          <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-center group-hover:bg-[#CDAA63] group-hover:border-[#CDAA63] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+                            <span className="material-symbols-outlined text-[#F4E7D3] group-hover:text-[#190808] group-hover:translate-x-[2px] group-hover:-translate-y-[2px] group-hover:scale-105 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] text-[20px]">
                               arrow_outward
                             </span>
                           </div>

@@ -20,18 +20,18 @@ export default function UpcomingEventsCarousel({ events }: UpcomingEventsCarouse
   const css = `
   .Skiper49_Swiper {
     width: 100%;
-    padding-top: 20px !important;
-    padding-bottom: 50px !important;
+    padding-top: 8px !important;
+    padding-bottom: 36px !important;
   }
   
   .Skiper49_Swiper .swiper-slide {
-    width: 320px;
+    width: 300px;
     transition: transform 0.4s ease;
   }
 
   @media (min-width: 768px) {
     .Skiper49_Swiper .swiper-slide {
-      width: 400px;
+      width: 350px;
     }
   }
 
@@ -89,7 +89,7 @@ export default function UpcomingEventsCarousel({ events }: UpcomingEventsCarouse
       >
         {events.map((event) => (
           <SwiperSlide key={event.id}>
-            <EventCard event={event} buttonText="Discover More" />
+            <EventCard event={event} buttonText="Discover More" compact />
           </SwiperSlide>
         ))}
 
