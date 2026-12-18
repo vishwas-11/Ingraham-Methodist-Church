@@ -1,13 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 
 interface EventGalleryViewerProps {
   images: string[];
   eventTitle: string;
+  variant?: 'grid' | 'poster';
 }
 
-export default function EventGalleryViewer({ images, eventTitle }: EventGalleryViewerProps) {
+export default function EventGalleryViewer({
+  images,
+  eventTitle,
+  variant = 'grid',
+}: EventGalleryViewerProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
 
@@ -78,13 +84,12 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
 
   return (
     <>
-      {/* Gallery Cards Grid (Trigger Previews) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {images.map((imgUrl, idx) => (
+      {/* Gallery Preview (Poster or Grid) */}
+      {variant === 'poster' ? (
+        <div className="space-y-3">
           <div
-            key={idx}
             onClick={() => {
-              setSelectedIdx(idx);
+              setSelectedIdx(0);
               setZoomLevel(1);
             }}
             role="button"
@@ -92,48 +97,105 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setSelectedIdx(idx);
+                setSelectedIdx(0);
                 setZoomLevel(1);
               }
             }}
-            aria-label={`Enlarge ${eventTitle} banner ${idx + 1}`}
-            className="aspect-[4/3] rounded-2xl overflow-hidden shadow-md border-2 border-[#EAE3D2] hover:border-[#CDAA63] hover:shadow-[0_12px_32px_rgba(59,11,20,0.18)] transition-all duration-300 group relative cursor-pointer bg-[#1A0307] focus:outline-none focus:ring-2 focus:ring-[#CDAA63]"
+            aria-label={`Enlarge ${eventTitle} poster`}
+            className="w-full rounded-[20px] overflow-hidden shadow-[0_14px_34px_rgba(49,6,16,0.18)] border border-[#EAD9C1] hover:border-[#C9A45C] transition-all duration-300 group relative cursor-pointer bg-[#1A0307] focus:outline-none focus:ring-2 focus:ring-[#C9A45C]"
           >
-            {/* Thumbnail Image */}
             <img
-              src={imgUrl}
-              alt={`${eventTitle} banner ${idx + 1}`}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              src={images[0]}
+              alt={`${eventTitle} poster`}
+              className="w-full h-auto block object-contain group-hover:scale-[1.02] transition-transform duration-500 ease-out"
             />
-
-            {/* Hover Dark Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1A0307]/90 via-[#3B0B14]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-4">
-              {/* Center Enlarge Callout Pill */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3B0B14]/95 backdrop-blur-md border border-[#CDAA63] text-[#F4E7D3] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
-                <span className="material-symbols-outlined text-[19px] text-[#CDAA63]">zoom_in</span>
-                <span className="font-mono text-xs font-bold tracking-wider uppercase">
-                  Click to Enlarge &amp; Read
+            <div className="absolute inset-0 bg-gradient-to-t from-[#310610]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center p-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#310610]/90 backdrop-blur-md border border-[#C9A45C] text-[#FFF8EF] shadow-lg">
+                <span className="material-symbols-outlined text-[16px] text-[#C9A45C]">zoom_in</span>
+                <span className="font-mono text-[11px] font-semibold tracking-wider uppercase">
+                  Click to Enlarge
                 </span>
-              </div>
-
-              {/* Bottom Image Counter / Label */}
-              <div className="absolute bottom-3 inset-x-0 text-center font-mono text-[11px] text-[#E5BF74] tracking-widest uppercase opacity-90">
-                {images.length > 1 ? `Poster ${idx + 1} of ${images.length}` : 'Event Poster & Details'}
               </div>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Dedicated Fullscreen / Lightbox Modal Viewer */}
-      {isOpen && currentImage && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col bg-[#110205]/95 backdrop-blur-xl animate-fade-in text-[#F4E7D3]"
-          onClick={handleClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Enlarged Event Image Viewer"
-        >
+          {images.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {images.map((imgUrl, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setSelectedIdx(idx);
+                    setZoomLevel(1);
+                  }}
+                  className="w-14 h-14 rounded-xl overflow-hidden border border-[#EAD9C1] hover:border-[#C9A45C] transition-colors bg-[#1A0307]"
+                  aria-label={`View poster ${idx + 1}`}
+                >
+                  <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {images.map((imgUrl, idx) => (
+            <div
+              key={idx}
+              onClick={() => {
+                setSelectedIdx(idx);
+                setZoomLevel(1);
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedIdx(idx);
+                  setZoomLevel(1);
+                }
+              }}
+              aria-label={`Enlarge ${eventTitle} banner ${idx + 1}`}
+              className="aspect-[4/3] rounded-2xl overflow-hidden shadow-md border-2 border-[#EAE3D2] hover:border-[#CDAA63] hover:shadow-[0_12px_32px_rgba(59,11,20,0.18)] transition-all duration-300 group relative cursor-pointer bg-[#1A0307] focus:outline-none focus:ring-2 focus:ring-[#CDAA63]"
+            >
+              {/* Thumbnail Image */}
+              <img
+                src={imgUrl}
+                alt={`${eventTitle} banner ${idx + 1}`}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              />
+
+              {/* Hover Dark Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1A0307]/90 via-[#3B0B14]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-4">
+                {/* Center Enlarge Callout Pill */}
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3B0B14]/95 backdrop-blur-md border border-[#CDAA63] text-[#F4E7D3] shadow-[0_4px_16px_rgba(0,0,0,0.5)] transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
+                  <span className="material-symbols-outlined text-[19px] text-[#CDAA63]">zoom_in</span>
+                  <span className="font-mono text-xs font-bold tracking-wider uppercase">
+                    Click to Enlarge &amp; Read
+                  </span>
+                </div>
+
+                {/* Bottom Image Counter / Label */}
+                <div className="absolute bottom-3 inset-x-0 text-center font-mono text-[11px] text-[#E5BF74] tracking-widest uppercase opacity-90">
+                  {images.length > 1 ? `Poster ${idx + 1} of ${images.length}` : 'Event Poster & Details'}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Dedicated Fullscreen / Lightbox Modal Viewer (Portaled above Navbar) */}
+      {typeof document !== 'undefined' && isOpen && currentImage &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex flex-col bg-[#110205]/96 backdrop-blur-xl animate-fade-in text-[#F4E7D3]"
+            onClick={handleClose}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enlarged Event Image Viewer"
+          >
           {/* Top Control Bar */}
           <div
             className="w-full px-4 md:px-8 py-3.5 bg-gradient-to-r from-[#2A050B] via-[#3B0B14] to-[#2A050B] border-b border-[#CDAA63]/30 flex items-center justify-between gap-4 z-20 shrink-0 shadow-lg"
@@ -218,7 +280,7 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
           </div>
 
           {/* Central Image Viewing Area */}
-          <div className="flex-1 w-full overflow-auto flex items-center justify-center relative p-3 sm:p-6 md:p-8 select-none">
+          <div className="flex-1 w-full overflow-auto flex relative p-3 sm:p-6 md:p-8 select-none">
             {/* Previous Arrow Button (Multi-image) */}
             {images.length > 1 && (
               <button
@@ -227,7 +289,7 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#3B0B14]/90 hover:bg-[#5A1220] border border-[#CDAA63] text-[#F4E7D3] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105"
+                className="fixed left-3 md:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#3B0B14]/90 hover:bg-[#5A1220] border border-[#CDAA63] text-[#F4E7D3] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105"
                 aria-label="Previous image"
               >
                 <span className="material-symbols-outlined text-2xl">chevron_left</span>
@@ -236,10 +298,7 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
 
             {/* Poster / Banner Image Container */}
             <div
-              className="relative max-h-full max-w-full flex items-center justify-center transition-transform duration-200 ease-out"
-              style={{
-                transform: `scale(${zoomLevel})`,
-              }}
+              className="m-auto flex items-center justify-center transition-all duration-200 ease-out"
               onClick={(e) => {
                 e.stopPropagation();
                 handleToggleZoom();
@@ -248,7 +307,11 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
               <img
                 src={currentImage}
                 alt={`${eventTitle} full poster`}
-                className={`max-h-[82vh] max-w-[92vw] md:max-w-[85vw] object-contain rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.7)] border-2 border-[#CDAA63]/40 ${
+                style={{
+                  height: `${Math.round(80 * zoomLevel)}vh`,
+                  maxWidth: zoomLevel <= 1 ? '90vw' : 'none',
+                }}
+                className={`w-auto object-contain rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.7)] border-2 border-[#CDAA63]/40 ${
                   zoomLevel > 1.1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
                 }`}
               />
@@ -262,7 +325,7 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#3B0B14]/90 hover:bg-[#5A1220] border border-[#CDAA63] text-[#F4E7D3] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105"
+                className="fixed right-3 md:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#3B0B14]/90 hover:bg-[#5A1220] border border-[#CDAA63] text-[#F4E7D3] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105"
                 aria-label="Next image"
               >
                 <span className="material-symbols-outlined text-2xl">chevron_right</span>
@@ -281,7 +344,8 @@ export default function EventGalleryViewer({ images, eventTitle }: EventGalleryV
             <span className="opacity-40">•</span>
             <span>Press Esc to close</span>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

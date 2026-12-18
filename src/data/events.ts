@@ -1,11 +1,17 @@
 import { getISTDateParts } from '@/utils/live-schedule';
 
 export type EventStatus = 'upcoming' | 'live' | 'past';
+export type EventTheme = 'christmas' | 'default';
 
 export interface ChurchEvent {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string;
+  editorialHeading?: string;
+  tagline?: string;
+  heroImage?: string;
+  theme?: EventTheme;
   date: string;
   time: string;
   location: string;
@@ -26,7 +32,12 @@ export const eventsData: ChurchEvent[] = [
   {
     id: 'christmas-cantata-service-2026',
     slug: 'christmas-cantata-service-2026',
-    title: 'Christmas Cantata Service: A Musical Celebration of Christmas',
+    title: 'Christmas Cantata Service:',
+    subtitle: 'A Musical Celebration of Christmas',
+    editorialHeading: 'Experience the True Spirit of Christmas',
+    tagline: 'A Musical Celebration of Christmas',
+    heroImage: '/images/events/christmas-cantata-hero.webp',
+    theme: 'christmas',
     date: 'Friday, December 18, 2026',
     eventDate: '2026-12-18',
     eventStartTime: '18:00', // 6:00 PM IST
