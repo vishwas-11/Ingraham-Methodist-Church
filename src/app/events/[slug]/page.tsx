@@ -1,3 +1,4 @@
+import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -78,6 +79,23 @@ function parseEditorialContent(longDescription: string) {
     scripture: null,
     bodyParagraphs: paragraphs,
   };
+}
+
+const HIGHLIGHT_REGEX =
+  /(Rev\. Masih Lal|Wg\. Cdr\. P\. Jethro|Dr\. Vijay Benedict|Ingraham Shalom Methodist Church(?:, Ghaziabad)?|“[^”]+”|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+\d{4}|\d{1,2}:\d{2}\s?(?:AM|PM)(?:\s?IST)?)/g;
+
+/** Highlights key dates, times, names, and quoted titles in deep burgundy semibold. */
+function renderHighlightedText(text: string): React.ReactNode {
+  const parts = text.split(HIGHLIGHT_REGEX);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="font-semibold text-[#4B0715]">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
 }
 
 /** Subtle holly & berry corner motif rendered only when event.theme === 'christmas'. */
@@ -282,15 +300,50 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     ) : (
                       <div className="space-y-5">
                         {scripture && (
-                          <blockquote className="pl-4 border-l-[3px] border-[#C9A45C] py-1 text-[15px] sm:text-[15.5px] leading-[1.7] text-[#332725] italic bg-[#EAD9C1]/25 rounded-r-xl pr-3">
+                          <blockquote className="pl-4 border-l-[3px] border-[#C9A45C] py-2 font-playfair italic text-[16px] leading-[1.75] text-[#3B0B14] bg-[#EAD9C1]/30 rounded-r-xl pr-4">
                             {scripture}
                           </blockquote>
                         )}
 
-                        <div className="space-y-4 text-[15.5px] leading-[1.75] text-[#332725]">
-                          {bodyParagraphs.map((paragraph, idx) => (
-                            <p key={idx}>{paragraph}</p>
-                          ))}
+                        <div className="space-y-4 text-[15.5px] leading-[1.8] text-[#3B2E2B] text-pretty">
+                          {bodyParagraphs.map((paragraph, idx) => {
+                            if (paragraph.startsWith('Programme Details:')) {
+                              const firstPeriodIdx = paragraph.indexOf('.');
+                              const detailsText =
+                                firstPeriodIdx !== -1
+                                  ? paragraph.slice('Programme Details:'.length, firstPeriodIdx + 1).trim()
+                                  : paragraph.slice('Programme Details:'.length).trim();
+                              const restText =
+                                firstPeriodIdx !== -1 ? paragraph.slice(firstPeriodIdx + 1).trim() : '';
+
+                              return (
+                                <React.Fragment key={idx}>
+                                  <div className="rounded-xl bg-[#EAD9C1]/45 border-l-[3px] border-[#C9A45C] px-4 py-3">
+                                    <span className="block font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#6E4D1B] mb-1">
+                                      Programme Details
+                                    </span>
+                                    <p className="text-[15px] leading-[1.65] text-[#332725]">
+                                      {renderHighlightedText(detailsText)}
+                                    </p>
+                                  </div>
+                                  {restText && <p>{renderHighlightedText(restText)}</p>}
+                                </React.Fragment>
+                              );
+                            }
+
+                            if (paragraph.includes('Organized under the spiritual leadership')) {
+                              return (
+                                <div
+                                  key={idx}
+                                  className="rounded-xl bg-[#EAD9C1]/30 border border-[#EAD9C1] px-4 py-3.5 text-[14.5px] leading-[1.75] text-[#3B2E2B]"
+                                >
+                                  {renderHighlightedText(paragraph)}
+                                </div>
+                              );
+                            }
+
+                            return <p key={idx}>{renderHighlightedText(paragraph)}</p>;
+                          })}
                         </div>
                       </div>
                     )}
