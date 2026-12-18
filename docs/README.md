@@ -9,4 +9,5 @@ Whenever development resumes in a new session, read the most recent date file(s)
 - `YYYY-MM-DD.md` — Daily log of decisions, audits, implemented changes, and next steps.
 
 ## Index
+- [2026-12-18.md](./2026-12-18.md) — Added Christmas Cantata Service 2026 event and special livestream window.
 - [2026-12-17.md](./2026-12-17.md) — Initial Supabase & codebase audit, "WE'RE LIVE" false-positive root-cause analysis, and website-wide optimization plan.
