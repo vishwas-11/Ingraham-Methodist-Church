@@ -31,6 +31,16 @@ export const SUNDAY_LIVE_END_MINUTES = 13 * 60 + 45; // 1:45 PM IST
 
 export const SPECIAL_LIVE_EVENTS: SpecialLiveEvent[] = [
   {
+    id: 'christmas-cantata-service-2026',
+    date: '2026-12-18', // Friday, Dec 18, 2026
+    startHour: 17,
+    startMinute: 45, // 5:45 PM IST (15-min pre-service buffer)
+    endHour: 21,
+    endMinute: 30, // 9:30 PM IST
+    title: 'Christmas Cantata Service — A Musical Celebration of Christmas',
+    slug: 'christmas-cantata-service-2026',
+  },
+  {
     id: 'shubh-sandesh-worship-his-majesty-dr-vijay-benedict-2026',
     date: '2026-11-03', // Tuesday, Nov 3, 2026
     startHour: 16,

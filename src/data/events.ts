@@ -1,11 +1,17 @@
 import { getISTDateParts } from '@/utils/live-schedule';
 
 export type EventStatus = 'upcoming' | 'live' | 'past';
+export type EventTheme = 'christmas' | 'default';
 
 export interface ChurchEvent {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string;
+  editorialHeading?: string;
+  tagline?: string;
+  heroImage?: string;
+  theme?: EventTheme;
   date: string;
   time: string;
   location: string;
@@ -23,6 +29,29 @@ export interface ChurchEvent {
 }
 
 export const eventsData: ChurchEvent[] = [
+  {
+    id: 'christmas-cantata-service-2026',
+    slug: 'christmas-cantata-service-2026',
+    title: 'Christmas Cantata Service:',
+    subtitle: 'A Musical Celebration of Christmas',
+    editorialHeading: 'Experience the True Spirit of Christmas',
+    tagline: 'A Musical Celebration of Christmas',
+    heroImage: '/images/events/christmas-cantata-hero.webp',
+    theme: 'christmas',
+    date: 'Friday, December 18, 2026',
+    eventDate: '2026-12-18',
+    eventStartTime: '18:00', // 6:00 PM IST
+    eventEndTime: '21:30', // 9:30 PM IST
+    time: '6:00 PM',
+    location: 'Ingraham Shalom Methodist Church, Hapur Road, Sector 11, Raj Kunj, Raj Nagar, Ghaziabad, Uttar Pradesh 201002',
+    shortDescription: 'Join us tonight at 6:00 PM for our special Christmas Cantata Service — "A Musical Celebration of Christmas" featuring carols, songs, and worship.',
+    longDescription: '“Do not be afraid. I bring you good news that will cause great joy for all the people. Today in the town of David a Savior has been born to you; he is the Messiah, the Lord... Glory to God in the highest heaven, and on earth peace to those on whom his favor rests.” — Luke 2:10–14 (NIV)\n\nDear Beloved Church Members, greetings in the precious name of our Lord and Saviour Jesus Christ! With great joy and gratitude to God, we cordially invite all our beloved church members, families, and friends to attend our special Christmas Cantata Service — “A Musical Celebration of Christmas.”\n\nChristmas reminds us of God’s greatest gift to humanity, our Lord Jesus Christ. Through beautiful Christmas carols, songs, and musical presentations, we will come together to celebrate the birth of our Saviour and glorify His holy name.\n\nProgramme Details: Friday, 18th December 2026 at 6:00 PM at Ingraham Shalom Methodist Church, Ghaziabad. We warmly encourage every church member to attend this special evening with your family and friends—your gracious presence and participation will make this celebration even more joyful and meaningful.\n\nCome, let us celebrate the birth of Jesus Christ through music, praise, and worship, with hearts full of thanksgiving and joy. Organized under the spiritual leadership of Rev. Masih Lal (Priest In-Charge & District Superintendent, Ingraham Shalom Methodist Church) and Wg. Cdr. P. Jethro (Director, Ingraham Institute, Ghaziabad). Looking forward to seeing you all with prayer and blessings.',
+    image: '/events/images/cantata_2026.jpeg',
+    status: 'upcoming',
+    gallery: [
+      '/events/images/cantata_2026.jpeg'
+    ]
+  },
   {
     id: 'shubh-sandesh-worship-his-majesty-dr-vijay-benedict-2026',
     slug: 'shubh-sandesh-worship-his-majesty',

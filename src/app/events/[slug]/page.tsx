@@ -1,9 +1,29 @@
+import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  ExternalLink,
+  Heart,
+  History,
+  Map,
+  MapPin,
+  Music,
+  PlayCircle,
+  Video,
+} from 'lucide-react';
 import { getEventBySlug, eventsData } from '@/data/events';
 import EventLivePlayer from '@/components/EventLivePlayer';
 import EventLivePill from '@/components/EventLivePill';
 import EventGalleryViewer from '@/components/EventGalleryViewer';
+
+const DEFAULT_HERO_BG =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuB1_pjniqL-arApjXUBGHweyH7WHsNExebhQoD7MOS_Nldvop6GkwrgAc_Pu7mubOzoJbCD4cO4WEiTy7GEDCj2MI0QnszfKIFob88S_zDE2qz6h7xj0PfNOoSQET75KGICTCSEBkOMuPI-GsNpnGeRS6WONqR1qD94kvvACbfLwD8hdAzeYJBeT_xa0EVO1JkBjbrtRgzu6s42ACZ25YvrJzTEqHZWVIS8jsnRFSetwM3u-pXssgt3';
+
+const GOOGLE_MAPS_DIRECTIONS_URL =
+  'https://www.google.com/maps/search/?api=1&query=Ingraham+Methodist+Church+MFF2%2BJVG+Hapur+Rd+Sector+11+Raj+Kunj+Raj+Nagar+Ghaziabad+Uttar+Pradesh+201002';
 
 export async function generateStaticParams() {
   return eventsData.map((event) => ({
@@ -21,11 +41,99 @@ export async function generateMetadata({ params }: EventPageProps) {
   const { slug } = await params;
   const event = getEventBySlug(slug);
   if (!event) return { title: 'Event Not Found' };
-  
+
+  const fullTitle = event.subtitle ? `${event.title} ${event.subtitle}` : event.title;
   return {
-    title: `${event.title} | Ingraham Methodist Church`,
+    title: `${fullTitle} | Ingraham Methodist Church`,
     description: event.shortDescription,
   };
+}
+
+/**
+ * Splits longDescription into an optional opening Scripture blockquote
+ * and the remaining editorial paragraphs without altering any text.
+ */
+function parseEditorialContent(longDescription: string) {
+  const paragraphs = longDescription
+    .split('\n\n')
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (paragraphs.length === 0) {
+    return { scripture: null as string | null, bodyParagraphs: [] as string[] };
+  }
+
+  const first = paragraphs[0];
+  const looksLikeScripture =
+    (first.startsWith('“') || first.startsWith('"')) &&
+    (first.includes('—') || first.includes(' - '));
+
+  if (looksLikeScripture) {
+    return {
+      scripture: first,
+      bodyParagraphs: paragraphs.slice(1),
+    };
+  }
+
+  return {
+    scripture: null,
+    bodyParagraphs: paragraphs,
+  };
+}
+
+const HIGHLIGHT_REGEX =
+  /(Rev\. Masih Lal|Wg\. Cdr\. P\. Jethro|Dr\. Vijay Benedict|Ingraham Shalom Methodist Church(?:, Ghaziabad)?|“[^”]+”|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+\d{4}|\d{1,2}:\d{2}\s?(?:AM|PM)(?:\s?IST)?)/g;
+
+/** Highlights key dates, times, names, and quoted titles in deep burgundy semibold. */
+function renderHighlightedText(text: string): React.ReactNode {
+  const parts = text.split(HIGHLIGHT_REGEX);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="font-semibold text-[#4B0715]">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
+/** Subtle holly & berry corner motif rendered only when event.theme === 'christmas'. */
+function ChristmasCornerAccent({ position }: { position: 'top-left' | 'bottom-right' }) {
+  const posClasses =
+    position === 'top-left'
+      ? '-top-2 -left-2 rotate-0'
+      : '-bottom-2 -right-2 rotate-180';
+
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className={`pointer-events-none absolute w-24 h-24 md:w-28 md:h-28 z-20 drop-shadow-md ${posClasses}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M8 12 C26 16, 44 10, 62 24 C46 32, 30 34, 16 26 Z"
+        fill="#2F5233"
+        stroke="#1E3822"
+        strokeWidth="1"
+      />
+      <path
+        d="M12 18 C16 38, 10 56, 24 72 C32 56, 34 38, 24 22 Z"
+        fill="#3B6440"
+        stroke="#1E3822"
+        strokeWidth="1"
+      />
+      <path
+        d="M22 22 C44 26, 56 42, 66 56 C48 54, 34 44, 22 22 Z"
+        fill="#244428"
+      />
+      <circle cx="24" cy="24" r="5.5" fill="#9E1B24" />
+      <circle cx="34" cy="29" r="4.8" fill="#B91C28" />
+      <circle cx="26" cy="35" r="4.5" fill="#88131B" />
+      <circle cx="22.5" cy="22.5" r="1.4" fill="#FCA5A5" opacity="0.7" />
+      <circle cx="32.5" cy="27.5" r="1.2" fill="#FCA5A5" opacity="0.7" />
+    </svg>
+  );
 }
 
 export default async function EventDetailPage({ params }: EventPageProps) {
@@ -36,45 +144,79 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     notFound();
   }
 
+  const fullTitle = event.subtitle ? `${event.title} ${event.subtitle}` : event.title;
+  const isChristmas = event.theme === 'christmas';
+  const heroBg = event.heroImage || event.image || DEFAULT_HERO_BG;
+  const posterImages =
+    event.gallery && event.gallery.length > 0
+      ? event.gallery
+      : event.image
+        ? [event.image]
+        : [];
+  const { scripture, bodyParagraphs } = parseEditorialContent(event.longDescription);
+  const footerTagline = event.tagline || event.subtitle;
+
   return (
     <div
-      className="relative w-full min-h-screen"
+      className="relative w-full min-h-screen bg-[#FAF3EA] text-[#332725]"
       style={{
         backgroundImage: "url('/paper_background.webp')",
-        backgroundRepeat: "repeat-y",
-        backgroundSize: "100% auto",
-        backgroundPosition: "top center",
+        backgroundRepeat: 'repeat-y',
+        backgroundSize: '100% auto',
+        backgroundPosition: 'top center',
       }}
     >
-      {/* Hero Section */}
-      <section className="relative w-full -mt-[72px] pt-32 md:pt-36 pb-20 min-h-[420px] flex flex-col justify-end">
+      {/* ==========================================
+          HERO SECTION
+         ========================================== */}
+      <section className="relative w-full -mt-[72px] pt-28 md:pt-36 pb-20 md:pb-24 min-h-[380px] md:min-h-[430px] flex flex-col justify-end">
         <div
-          className="absolute inset-x-0 top-0 -bottom-28 md:-bottom-36 z-0 bg-[#3B0B14] pointer-events-none"
+          className="absolute inset-x-0 top-0 -bottom-24 md:-bottom-32 z-0 bg-[#310610] pointer-events-none"
           style={{
-            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.85) 65%, rgba(0,0,0,0.45) 80%, rgba(0,0,0,0.15) 92%, transparent 100%)',
-            maskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.85) 65%, rgba(0,0,0,0.45) 80%, rgba(0,0,0,0.15) 92%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, black 0%, black 52%, rgba(0,0,0,0.85) 68%, rgba(0,0,0,0.35) 84%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, black 0%, black 52%, rgba(0,0,0,0.85) 68%, rgba(0,0,0,0.35) 84%, transparent 100%)',
           }}
         >
-          <div 
-            className="bg-cover bg-center w-full h-full opacity-40 mix-blend-luminosity" 
-            style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuB1_pjniqL-arApjXUBGHweyH7WHsNExebhQoD7MOS_Nldvop6GkwrgAc_Pu7mubOzoJbCD4cO4WEiTy7GEDCj2MI0QnszfKIFob88S_zDE2qz6h7xj0PfNOoSQET75KGICTCSEBkOMuPI-GsNpnGeRS6WONqR1qD94kvvACbfLwD8hdAzeYJBeT_xa0EVO1JkBjbrtRgzu6s42ACZ25YvrJzTEqHZWVIS8jsnRFSetwM3u-pXssgt3')" }}
-          ></div>
-          <div className="absolute inset-0 bg-[rgba(25,8,8,0.45)]"></div>
+          <div
+            className="w-full h-full bg-cover bg-center opacity-75"
+            style={{ backgroundImage: `url('${heroBg}')` }}
+          />
+          {/* Rich burgundy readability overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#310610]/95 via-[#4B0715]/75 to-[#310610]/40" />
         </div>
-        
-        <div className="relative z-10 w-full px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
-          <Link href="/events" className="inline-flex items-center gap-2 text-[#CDAA63] font-mono text-xs tracking-wider uppercase hover:opacity-80 transition-opacity mb-6">
-            <span className="material-symbols-outlined text-sm">arrow_back</span> Back to Events
+
+        <div className="relative z-10 w-full px-margin-mobile md:px-margin-desktop max-w-[1320px] mx-auto">
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#310610]/70 backdrop-blur-sm border border-[#C9A45C]/35 text-[#EAD9C1] hover:text-[#FFF8EF] hover:border-[#C9A45C] text-xs font-medium tracking-wide transition-all mb-5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#C9A45C]" />
+            <span>Back to Events</span>
           </Link>
-          <div className="flex flex-col items-start w-full">
-            <h1 className="font-display-lg text-[32px] md:text-[50px] leading-[1.15] text-[#F4E7D3] mb-4 drop-shadow-lg max-w-4xl">
+
+          <div className="max-w-3xl">
+            <h1 className="font-playfair text-[34px] sm:text-[42px] md:text-[54px] leading-[1.08] font-semibold text-[#FFF8EF] tracking-tight drop-shadow-lg">
               {event.title}
             </h1>
-            <div className="flex items-center gap-3 font-mono text-xs text-[#CDAA63] tracking-wider uppercase font-semibold">
-              <span>{event.date}</span>
+
+            {event.subtitle && (
+              <p className="font-playfair italic text-[22px] sm:text-[26px] md:text-[32px] leading-[1.2] text-[#C9A45C] mt-1.5 drop-shadow">
+                {event.subtitle}
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#EAD9C1]">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Calendar className="w-4 h-4 text-[#C9A45C]" />
+                <span>{event.date}</span>
+              </span>
+
               <EventLivePill eventSlug={slug} />
+
               {event.status === 'past' && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#1A0307]/80 text-[#F4E7D3] border border-[#CDAA63]/40 text-[10px]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#310610]/85 text-[#FFF8EF] border border-[#C9A45C]/40 text-[11px] font-mono uppercase tracking-wider">
                   Past Event
                 </span>
               )}
@@ -83,169 +225,271 @@ export default async function EventDetailPage({ params }: EventPageProps) {
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <main className="relative w-full pt-16 pb-24 px-margin-mobile md:px-margin-desktop text-primary">
-        <div className="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-gutter">
-          
-          {/* Left Column: Details & Information Notice */}
-          <div className="lg:col-span-8">
-            <EventLivePlayer initialLiveStatus={null} eventSlug={slug} />
-            {event.isInfoPending ? (
-              <div className="bg-white rounded-[24px] p-8 md:p-12 border border-[#EAE3D2] shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBF3DB] text-[#956400] font-mono text-xs font-semibold tracking-wider uppercase mb-6 border border-[#E5BF74]/40">
-                  <span className="w-2 h-2 rounded-full bg-[#956400]"></span>
-                  Status Notice
-                </div>
-                <h2 className="font-display-md text-[28px] md:text-[34px] text-[#3B0B14] mb-4 font-bold">
-                  Event Overview
-                </h2>
-                <p className="font-body-lg text-[#4A0F1A] text-[18px] font-medium leading-relaxed mb-6">
-                  Full information regarding this event will be published soon.
-                </p>
-                <p className="font-body-md text-[#5A4533] leading-relaxed mb-8">
-                  {event.shortDescription}
-                </p>
+      {/* ==========================================
+          MAIN CONTENT COMPOSITION
+         ========================================== */}
+      <main className="relative z-20 w-full -mt-10 md:-mt-14 pb-20 md:pb-24 px-margin-mobile md:px-margin-desktop">
+        <div className="max-w-[1320px] mx-auto">
+          <EventLivePlayer initialLiveStatus={null} eventSlug={slug} />
 
-                {event.youtubeUrl && (
-                  <div className="pt-6 border-t border-[#EAE3D2]">
-                    <a
-                      href={event.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-3 bg-[#3B0B14] text-[#F4E7D3] px-7 py-3.5 rounded-full font-label-md hover:bg-[#5A1220] transition-all duration-300 shadow-md group border border-[#CDAA63]/30"
-                    >
-                      <span className="material-symbols-outlined text-[20px] text-[#CDAA63] group-hover:scale-110 transition-transform">play_circle</span>
-                      Watch Recording on YouTube
-                      <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-                    </a>
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            {/* LEFT / MAIN: Poster + Editorial Description Card */}
+            <div className="lg:col-span-8">
+              <div className="relative bg-[#FFF8EF] rounded-[28px] border border-[#EAD9C1] shadow-[0_20px_50px_rgba(49,6,16,0.12)] p-6 sm:p-8 md:p-10 overflow-hidden">
+                {isChristmas && (
+                  <>
+                    <ChristmasCornerAccent position="top-left" />
+                    <ChristmasCornerAccent position="bottom-right" />
+                  </>
                 )}
-              </div>
-            ) : (
-              <div className="bg-white rounded-[24px] p-8 md:p-12 border border-[#EAE3D2] shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="w-8 h-px bg-[#CDAA63]"></span>
-                  <span className="font-mono text-[12px] tracking-[0.2em] text-[#8C6D46] uppercase font-semibold">Gathering Overview</span>
-                </div>
-                <h2 className="font-display-md text-[32px] md:text-[40px] text-[#3B0B14] mb-8 font-bold leading-tight">About this Event</h2>
-                <div className="font-body-lg text-[#3C2D20] leading-relaxed space-y-6 text-[17px] md:text-[18px]">
-                  {event.longDescription.split('\n\n').map((paragraph, idx) => (
-                    <p key={idx}>{paragraph}</p>
-                  ))}
-                </div>
 
-                {/* Gallery (If any) */}
-                {event.gallery && event.gallery.length > 0 && (
-                  <div className="mt-16 pt-10 border-t border-[#EAE3D2]/80">
-                    <div className="flex items-center gap-3 mb-6">
-                      <span className="material-symbols-outlined text-[#CDAA63] text-2xl">photo_library</span>
-                      <h3 className="font-serif font-bold text-[24px] text-[#3B0B14]">Event Gallery & Banner</h3>
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-9 items-start">
+                  {/* Left Column: Prominent Poster */}
+                  <div className="md:col-span-5">
+                    {posterImages.length > 0 ? (
+                      <EventGalleryViewer
+                        variant="poster"
+                        images={posterImages}
+                        eventTitle={fullTitle}
+                      />
+                    ) : (
+                      <div className="aspect-[3/4] rounded-[20px] bg-gradient-to-br from-[#4B0715] to-[#310610] border border-[#C9A45C]/40 flex flex-col items-center justify-center p-6 text-center text-[#FFF8EF]">
+                        <Calendar className="w-10 h-10 text-[#C9A45C] mb-3" />
+                        <p className="font-playfair text-lg font-semibold">{fullTitle}</p>
+                        <p className="text-xs text-[#EAD9C1] mt-1">{event.date}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right Column: Editorial Event Description */}
+                  <div className="md:col-span-7 flex flex-col">
+                    <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#EAD9C1]/65 border border-[#C9A45C]/35 mb-4">
+                      <span className="w-4 h-px bg-[#8C6D46]" />
+                      <span className="font-mono text-[11px] font-semibold tracking-[0.18em] uppercase text-[#6E4D1B]">
+                        About This Event
+                      </span>
                     </div>
-                    <EventGalleryViewer images={event.gallery} eventTitle={event.title} />
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
 
-          {/* Right Column: Sleeker Sticky Sidebar Info */}
-          <div className="lg:col-span-4">
-            <div className="sticky top-32 bg-white rounded-[24px] p-8 shadow-[0_12px_40px_rgba(59,11,20,0.06)] border border-[#EAE3D2] relative overflow-hidden">
-              {/* Subtle Decorative Top Accent Line */}
-              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#3B0B14] via-[#CDAA63] to-[#3B0B14]"></div>
-              
-              <div className="flex items-center justify-between border-b border-[#EAE3D2] pb-5 mb-7">
-                <h3 className="font-serif font-bold text-[24px] text-[#3B0B14]">Event Details</h3>
-                <span className="text-[#CDAA63] text-xl">✝</span>
-              </div>
-              
-              <ul className="space-y-6">
-                {/* Date Row */}
-                <li className="flex gap-4 items-start group">
-                  <div className="w-11 h-11 rounded-2xl bg-[#3B0B14]/[0.06] border border-[#3B0B14]/10 flex items-center justify-center shrink-0 text-[#3B0B14] group-hover:bg-[#3B0B14] group-hover:text-[#F4E7D3] transition-colors duration-300 shadow-sm">
-                    <span className="material-symbols-outlined text-[22px]">calendar_today</span>
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] text-[#8C6D46] uppercase tracking-widest font-semibold mb-1">Date</span>
-                    <span className="font-body-md font-bold text-[#190808] text-[16px]">{event.date}</span>
-                  </div>
-                </li>
-                
-                {/* Time Row */}
-                <li className="flex gap-4 items-start group">
-                  <div className="w-11 h-11 rounded-2xl bg-[#3B0B14]/[0.06] border border-[#3B0B14]/10 flex items-center justify-center shrink-0 text-[#3B0B14] group-hover:bg-[#3B0B14] group-hover:text-[#F4E7D3] transition-colors duration-300 shadow-sm">
-                    <span className="material-symbols-outlined text-[22px]">schedule</span>
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] text-[#8C6D46] uppercase tracking-widest font-semibold mb-1">Time</span>
-                    <span className="font-body-md font-bold text-[#190808] text-[16px]">{event.time}</span>
-                  </div>
-                </li>
-                
-                {/* Location Row with Sleek Formatting & Google Maps Link */}
-                <li className="flex gap-4 items-start group">
-                  <div className="w-11 h-11 rounded-2xl bg-[#3B0B14]/[0.06] border border-[#3B0B14]/10 flex items-center justify-center shrink-0 text-[#3B0B14] group-hover:bg-[#3B0B14] group-hover:text-[#F4E7D3] transition-colors duration-300 shadow-sm">
-                    <span className="material-symbols-outlined text-[22px]">location_on</span>
-                  </div>
-                  <div className="flex-1">
-                    <span className="block font-mono text-[11px] text-[#8C6D46] uppercase tracking-widest font-semibold mb-1">Location</span>
-                    <div className="font-body-md font-medium text-[#190808] text-[15px] leading-relaxed">
-                      <p className="font-bold text-[#3B0B14]">Ingraham Methodist Church</p>
-                      <p className="text-[14px] text-[#4A3B2C] mt-0.5">MFF2+JVG, Hapur Rd, Sector 11, Raj Kunj, Raj Nagar, Ghaziabad, Uttar Pradesh 201002</p>
-                    </div>
-                    
-                    {/* Get Directions Link */}
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=Ingraham+Methodist+Church+MFF2%2BJVG+Hapur+Rd+Sector+11+Raj+Kunj+Raj+Nagar+Ghaziabad+Uttar+Pradesh+201002"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-3 text-[13px] font-bold text-[#3B0B14] hover:text-[#7A1528] bg-[#3B0B14]/5 hover:bg-[#3B0B14]/10 px-3.5 py-1.5 rounded-full border border-[#3B0B14]/15 transition-all duration-200"
-                    >
-                      <span className="material-symbols-outlined text-[16px] text-[#CDAA63]">map</span>
-                      Get Directions on Maps
-                      <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                    </a>
-                  </div>
-                </li>
-              </ul>
+                    <h2 className="font-playfair text-[28px] sm:text-[32px] md:text-[36px] leading-[1.15] font-bold text-[#4B0715] mb-5">
+                      {event.editorialHeading || 'About This Gathering'}
+                    </h2>
 
-              {/* Event Status Callout Box */}
-              <div className="mt-8 p-5 rounded-2xl bg-gradient-to-br from-[#3B0B14]/[0.05] via-[#CDAA63]/[0.08] to-[#3B0B14]/[0.03] border border-[#CDAA63]/35 shadow-inner">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="material-symbols-outlined text-[20px] text-[#3B0B14]">
-                    {event.status === 'past' ? 'history' : 'favorite'}
-                  </span>
-                  <span className="font-serif font-bold text-[16px] text-[#3B0B14]">
-                    {event.status === 'past' ? 'Event Concluded' : 'Warm Invitation'}
-                  </span>
+                    {event.isInfoPending ? (
+                      <div className="space-y-4">
+                        <div className="p-4 rounded-xl bg-[#EAD9C1]/45 border border-[#C9A45C]/35 text-[#4B0715] text-sm font-medium">
+                          Full information regarding this event will be published soon.
+                        </div>
+                        <p className="text-[15.5px] leading-[1.75] text-[#332725]">
+                          {event.shortDescription}
+                        </p>
+                        {event.youtubeUrl && (
+                          <div className="pt-2">
+                            <a
+                              href={event.youtubeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4B0715] hover:bg-[#310610] text-[#FFF8EF] text-sm font-semibold transition-colors"
+                            >
+                              <Video className="w-4 h-4 text-[#C9A45C]" />
+                              <span>Watch Recording on YouTube</span>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-5">
+                        {scripture && (
+                          <blockquote className="pl-4 border-l-[3px] border-[#C9A45C] py-2 font-playfair italic text-[16px] leading-[1.75] text-[#3B0B14] bg-[#EAD9C1]/30 rounded-r-xl pr-4">
+                            {scripture}
+                          </blockquote>
+                        )}
+
+                        <div className="space-y-4 text-[15.5px] leading-[1.8] text-[#3B2E2B] text-pretty">
+                          {bodyParagraphs.map((paragraph, idx) => {
+                            if (paragraph.startsWith('Programme Details:')) {
+                              const firstPeriodIdx = paragraph.indexOf('.');
+                              const detailsText =
+                                firstPeriodIdx !== -1
+                                  ? paragraph.slice('Programme Details:'.length, firstPeriodIdx + 1).trim()
+                                  : paragraph.slice('Programme Details:'.length).trim();
+                              const restText =
+                                firstPeriodIdx !== -1 ? paragraph.slice(firstPeriodIdx + 1).trim() : '';
+
+                              return (
+                                <React.Fragment key={idx}>
+                                  <div className="rounded-xl bg-[#EAD9C1]/45 border-l-[3px] border-[#C9A45C] px-4 py-3">
+                                    <span className="block font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#6E4D1B] mb-1">
+                                      Programme Details
+                                    </span>
+                                    <p className="text-[15px] leading-[1.65] text-[#332725]">
+                                      {renderHighlightedText(detailsText)}
+                                    </p>
+                                  </div>
+                                  {restText && <p>{renderHighlightedText(restText)}</p>}
+                                </React.Fragment>
+                              );
+                            }
+
+                            if (paragraph.includes('Organized under the spiritual leadership')) {
+                              return (
+                                <div
+                                  key={idx}
+                                  className="rounded-xl bg-[#EAD9C1]/30 border border-[#EAD9C1] px-4 py-3.5 text-[14.5px] leading-[1.75] text-[#3B2E2B]"
+                                >
+                                  {renderHighlightedText(paragraph)}
+                                </div>
+                              );
+                            }
+
+                            return <p key={idx}>{renderHighlightedText(paragraph)}</p>;
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {footerTagline && (
+                      <div className="mt-7 pt-5 border-t border-[#EAD9C1] flex items-center justify-center gap-3 text-[#6E4D1B]">
+                        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9A45C]/45" />
+                        <Music className="w-4 h-4 text-[#C9A45C] shrink-0" />
+                        <span className="font-mono text-[11px] font-semibold tracking-[0.18em] uppercase text-center">
+                          {footerTagline}
+                        </span>
+                        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9A45C]/45" />
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <p className="font-body-sm text-[14px] text-[#4A0F1A] font-medium leading-relaxed">
-                  {event.status === 'past'
-                    ? 'This event has concluded. You can revisit past messages, recordings, and highlights in our Sermon Archive!'
-                    : 'We warmly invite you, your family, and friends to celebrate with us in person at our sanctuary, or tune in online!'}
-                </p>
-              </div>
-
-              {/* Primary Action Button: Watch Online / View Sermons */}
-              <div className="mt-6">
-                <Link
-                  href="/sermons"
-                  className="w-full bg-[#3B0B14] hover:bg-[#5A1220] text-[#F4E7D3] py-4 px-6 rounded-full font-label-md hover:shadow-xl transition-all duration-300 border border-[#CDAA63]/40 inline-flex items-center justify-center gap-2.5 group text-center shadow-md active:scale-[0.98]"
-                >
-                  <span className="material-symbols-outlined text-[20px] text-[#CDAA63] group-hover:scale-110 transition-transform">
-                    {event.status === 'past' ? 'video_library' : 'play_circle'}
-                  </span>
-                  <span className="font-bold tracking-wide text-[15px]">
-                    {event.status === 'past' ? 'Browse Sermon Archive' : 'Watch Online / View Sermons'}
-                  </span>
-                </Link>
               </div>
             </div>
+
+            {/* RIGHT SIDEBAR: Event Details + Warm Invitation + Watch CTA */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
+              {/* 1. Deep Burgundy Event Details Card */}
+              <div
+                className="rounded-[24px] p-6 sm:p-7 border border-[#EAD9C1]/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_20px_50px_rgba(49,6,16,0.35)] text-[#FFF8EF]"
+                style={{
+                  background:
+                    'radial-gradient(circle at 85% 12%, rgba(122, 16, 38, 0.72) 0%, #4B0715 42%, #310610 100%)',
+                }}
+              >
+                <div className="mb-6">
+                  <h3 className="font-playfair text-[25px] font-semibold text-[#FFF8EF] tracking-tight mb-3">
+                    Event Details
+                  </h3>
+                  <div className="flex items-center">
+                    <span className="w-10 h-[2px] bg-[#C9A45C] rounded-full" />
+                    <span className="h-px flex-1 bg-[#C9A45C]/25" />
+                  </div>
+                </div>
+
+                <ul className="space-y-5">
+                  {/* Date */}
+                  <li className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-full bg-[#FFF8EF]/[0.12] border border-[#FFF8EF]/15 flex items-center justify-center shrink-0 text-[#FFF8EF]">
+                      <Calendar className="w-[18px] h-[18px]" strokeWidth={1.6} />
+                    </div>
+                    <div className="border-l border-[#C9A45C]/25 pl-4 py-0.5 min-w-0">
+                      <span className="block font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C9A45C] font-semibold mb-0.5">
+                        Date
+                      </span>
+                      <span className="text-[15px] font-semibold text-[#FFF8EF] block">
+                        {event.date}
+                      </span>
+                    </div>
+                  </li>
+
+                  {/* Time */}
+                  <li className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-full bg-[#FFF8EF]/[0.12] border border-[#FFF8EF]/15 flex items-center justify-center shrink-0 text-[#FFF8EF]">
+                      <Clock className="w-[18px] h-[18px]" strokeWidth={1.6} />
+                    </div>
+                    <div className="border-l border-[#C9A45C]/25 pl-4 py-0.5 min-w-0">
+                      <span className="block font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C9A45C] font-semibold mb-0.5">
+                        Time
+                      </span>
+                      <span className="text-[15px] font-semibold text-[#FFF8EF] block">
+                        {event.time}
+                      </span>
+                    </div>
+                  </li>
+
+                  {/* Location & Full Address */}
+                  <li className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-full bg-[#FFF8EF]/[0.12] border border-[#FFF8EF]/15 flex items-center justify-center shrink-0 text-[#FFF8EF] mt-0.5">
+                      <MapPin className="w-[18px] h-[18px]" strokeWidth={1.6} />
+                    </div>
+                    <div className="border-l border-[#C9A45C]/25 pl-4 py-0.5 min-w-0 flex-1">
+                      <span className="block font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C9A45C] font-semibold mb-0.5">
+                        Location
+                      </span>
+                      <p className="text-[15px] font-semibold text-[#FFF8EF] leading-snug">
+                        Ingraham Methodist Church
+                      </p>
+                      <p className="text-[12.5px] leading-relaxed text-[#EAD9C1]/85 mt-1">
+                        MFF2+JVG, Hapur Rd, Sector 11, Raj Kunj, Raj Nagar, Ghaziabad, Uttar Pradesh 201002
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+
+                <a
+                  href={GOOGLE_MAPS_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 w-full inline-flex items-center justify-center gap-2.5 py-3 px-5 rounded-full bg-gradient-to-r from-[#F5E6D0] via-[#FFF8EF] to-[#F5E6D0] hover:from-[#EAD9C1] hover:to-[#EAD9C1] text-[#310610] text-[13.5px] font-semibold shadow-[0_6px_18px_rgba(0,0,0,0.28)] border border-[#FFF8EF]/50 transition-all duration-200 active:scale-[0.98]"
+                >
+                  <Map className="w-4 h-4 text-[#C9A45C]" strokeWidth={1.8} />
+                  <span>Get Directions on Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#4B0715]" strokeWidth={1.8} />
+                </a>
+              </div>
+
+              {/* 2. Warm Invitation Card */}
+              <div className="relative bg-[#EAD9C1]/75 rounded-[22px] p-5 sm:p-6 border border-[#C9A45C]/35 shadow-[0_10px_28px_rgba(49,6,16,0.08)] overflow-hidden">
+                {/* Subtle Sanctuary Silhouette */}
+                <svg
+                  viewBox="0 0 120 120"
+                  className="pointer-events-none absolute -right-2 bottom-0 w-24 h-24 text-[#4B0715]/10"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M60 8 L64 20 L64 34 L82 48 L82 116 L38 116 L38 48 L56 34 L56 20 Z M58 2 L62 2 L62 12 L58 12 Z M54 6 L66 6 L66 9 L54 9 Z" />
+                </svg>
+
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-2">
+                    {event.status === 'past' ? (
+                      <History className="w-4 h-4 text-[#4B0715]" />
+                    ) : (
+                      <Heart className="w-4 h-4 text-[#4B0715] fill-[#4B0715]/20" />
+                    )}
+                    <h4 className="font-playfair text-[18px] font-bold text-[#4B0715]">
+                      {event.status === 'past' ? 'Event Concluded' : 'Warm Invitation'}
+                    </h4>
+                  </div>
+                  <p className="text-[13.5px] leading-relaxed text-[#332725]">
+                    {event.status === 'past'
+                      ? 'This event has concluded. You can revisit past messages, recordings, and highlights in our Sermon Archive!'
+                      : 'We warmly invite you, your family, and friends to celebrate with us in person at our sanctuary, or tune in online!'}
+                  </p>
+                </div>
+              </div>
+
+              {/* 3. Prominent Watch Online / View Sermons CTA */}
+              <Link
+                href="/sermons"
+                className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 rounded-full bg-[#4B0715] hover:bg-[#310610] text-[#FFF8EF] border border-[#C9A45C]/40 shadow-[0_12px_30px_rgba(75,7,21,0.28)] hover:shadow-[0_16px_36px_rgba(49,6,16,0.38)] transition-all duration-300 active:scale-[0.98] group"
+              >
+                <PlayCircle className="w-5 h-5 text-[#C9A45C] group-hover:scale-110 transition-transform" />
+                <span className="font-semibold tracking-wide text-[15px]">
+                  {event.status === 'past' ? 'Browse Sermon Archive' : 'Watch Online / View Sermons'}
+                </span>
+              </Link>
+            </aside>
           </div>
-          
         </div>
       </main>
     </div>
   );
 }
-
